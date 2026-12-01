@@ -1,0 +1,482 @@
+{
+  "updatedAt": "19:47",
+  "updatedEpoch": 1796122079561,
+  "mode": "demo",
+  "stage": "normal",
+  "rainPool": [
+    {
+      "id": "r1",
+      "name": "연서면",
+      "jur": "북부서",
+      "base": 268,
+      "fc": 75,
+      "cams": [
+        {
+          "name": "월암교",
+          "addr": "연서면 봉암리 723",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        },
+        {
+          "name": "용암삼거리",
+          "addr": "연서면 용암리 315-1",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        },
+        {
+          "name": "신대2리 마을회관앞",
+          "addr": "연서면 신대리 586-73",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "name": "부강면",
+      "jur": "북부서",
+      "base": 254,
+      "fc": 70,
+      "cams": [
+        {
+          "name": "부용로타리",
+          "addr": "부강면 부강리 541-4",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "name": "금남면",
+      "jur": "남부서",
+      "base": 248,
+      "fc": 68,
+      "cams": [
+        {
+          "name": "자이e편한세상L4아파트 앞",
+          "addr": "금남면 석교리 77-8",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "name": "장군면",
+      "jur": "남부서",
+      "base": 236,
+      "fc": 65,
+      "cams": [
+        {
+          "name": "한다리삼거리",
+          "addr": "장군면 대교리 677",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        }
+      ]
+    },
+    {
+      "id": "r5",
+      "name": "조치원읍",
+      "jur": "북부서",
+      "base": 229,
+      "fc": 62,
+      "cams": [
+        {
+          "name": "조치원역 로타리",
+          "addr": "조치원읍 원리 14",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        },
+        {
+          "name": "죽림오거리",
+          "addr": "조치원읍 죽림리 256-2",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        }
+      ]
+    },
+    {
+      "id": "r6",
+      "name": "반곡·집현",
+      "jur": "남부서",
+      "base": 218,
+      "fc": 60,
+      "cams": [
+        {
+          "name": "반곡 교차로",
+          "addr": "반곡동 761",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        },
+        {
+          "name": "한국개발연구원 교차로",
+          "addr": "반곡동 산 154",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        },
+        {
+          "name": "배움 교차로",
+          "addr": "반곡동 63-10",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        }
+      ]
+    },
+    {
+      "id": "r7",
+      "name": "한솔동",
+      "jur": "남부서",
+      "base": 212,
+      "fc": 58,
+      "cams": [
+        {
+          "name": "첫마을우회국도지하차도위",
+          "addr": "한솔동 1227",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        },
+        {
+          "name": "첫마을삼성아파트",
+          "addr": "한솔동 983",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        }
+      ]
+    },
+    {
+      "id": "r8",
+      "name": "전동면",
+      "jur": "북부서",
+      "base": 205,
+      "fc": 55,
+      "cams": [
+        {
+          "name": "전동삼거리",
+          "addr": "전동면 노장리 651-2",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        }
+      ]
+    },
+    {
+      "id": "r9",
+      "name": "보람·대평",
+      "jur": "남부서",
+      "base": 198,
+      "fc": 52,
+      "cams": [
+        {
+          "name": "세종지하차도 위",
+          "addr": "대평동 265-9",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        },
+        {
+          "name": "보람지하차도 위",
+          "addr": "보람동 313-1",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        },
+        {
+          "name": "대평지하차도 위",
+          "addr": "대평동 269-30",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        }
+      ]
+    },
+    {
+      "id": "r10",
+      "name": "도담·어진",
+      "jur": "남부서",
+      "base": 94,
+      "fc": 38,
+      "cams": [
+        {
+          "name": "청사온실뒷편지하차도위",
+          "addr": "도담동 107",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        },
+        {
+          "name": "행복아파트남측 1차",
+          "addr": "도담동 140-2",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        },
+        {
+          "name": "국립세종도서관",
+          "addr": "어진동 122-1",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        }
+      ]
+    },
+    {
+      "id": "r11",
+      "name": "연기면",
+      "jur": "남부서",
+      "base": 91,
+      "fc": 36,
+      "cams": [
+        {
+          "name": "세종 교차로",
+          "addr": "연기면 세종리 841",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        },
+        {
+          "name": "월산공단입구",
+          "addr": "연기면 한별리 산 42",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        }
+      ]
+    },
+    {
+      "id": "r12",
+      "name": "고운·아름",
+      "jur": "남부서",
+      "base": 311,
+      "fc": 80,
+      "real23": true,
+      "cams": [
+        {
+          "name": "너비뜰교차로",
+          "addr": "고운동 2054",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        },
+        {
+          "name": "보듬7로 달빛교차로",
+          "addr": "아름동 61",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        }
+      ]
+    },
+    {
+      "id": "r13",
+      "name": "나성·새롬",
+      "jur": "남부서",
+      "base": 82,
+      "fc": 32,
+      "cams": [
+        {
+          "name": "국세청사거리",
+          "addr": "나성동 472-4",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        },
+        {
+          "name": "도시통합정보센터앞",
+          "addr": "나성동 361-144",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        }
+      ]
+    },
+    {
+      "id": "r14",
+      "name": "전의면",
+      "jur": "북부서",
+      "base": 96,
+      "fc": 39,
+      "cams": [
+        {
+          "name": "전의 국도1호선 인근",
+          "addr": "전의면 주요도로 (UTIC·교통정보)",
+          "url": "https://www.utic.go.kr/map/map.do"
+        }
+      ]
+    },
+    {
+      "id": "r15",
+      "name": "연동면",
+      "jur": "북부서",
+      "base": 89,
+      "fc": 35,
+      "cams": [
+        {
+          "name": "연동면 주요교차로",
+          "addr": "연동면 국지도96호선 인근",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        }
+      ]
+    },
+    {
+      "id": "r16",
+      "name": "소정면",
+      "jur": "북부서",
+      "base": 84,
+      "fc": 33,
+      "cams": [
+        {
+          "name": "소정면 국도1호선",
+          "addr": "소정면 주요도로 (UTIC)",
+          "url": "https://www.utic.go.kr/map/map.do"
+        }
+      ]
+    },
+    {
+      "id": "r17",
+      "name": "합강동",
+      "jur": "북부서",
+      "base": 79,
+      "fc": 30,
+      "cams": [
+        {
+          "name": "5생활권·합강 인근",
+          "addr": "합강동 주요도로 (교통정보)",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        }
+      ]
+    },
+    {
+      "id": "r18",
+      "name": "연서 신대",
+      "jur": "북부서",
+      "base": 75,
+      "fc": 28,
+      "cams": [
+        {
+          "name": "신대2리 마을회관앞",
+          "addr": "연서면 신대리 586-73",
+          "url": "https://bis.sejong.go.kr/web/atms/atms_map.view?type=1"
+        }
+      ]
+    }
+  ],
+  "liveSites": [],
+  "sites": [
+    {
+      "id": "s1",
+      "type": "flood",
+      "jur": "북부서",
+      "name": "연서 미호강 세월교",
+      "units": [
+        {
+          "name": "조치원지구대",
+          "count": 2
+        },
+        {
+          "name": "교통순찰대",
+          "count": 2
+        }
+      ],
+      "urgent": true,
+      "voice": "수위 급상승, 4명 증원 필요",
+      "voiceBy": "북부서 경비작전계(재난담당) 총괄 건의"
+    },
+    {
+      "id": "s4",
+      "type": "flood",
+      "jur": "남부서",
+      "name": "금남·한솔 수변 하부도로",
+      "units": [
+        {
+          "name": "2기동대",
+          "count": 7
+        },
+        {
+          "name": "한솔지구대",
+          "count": 2
+        },
+        {
+          "name": "특공대",
+          "count": 1
+        }
+      ],
+      "urgent": false,
+      "voice": "양방향 전면 차단 완료 · 현 경력 유지",
+      "voiceBy": "대테러계 상황실 확인"
+    },
+    {
+      "id": "s2",
+      "type": "collapse",
+      "jur": "북부서",
+      "name": "부강 저지대 옹벽 토사",
+      "units": [
+        {
+          "name": "1기동대",
+          "count": 4
+        },
+        {
+          "name": "부강파출소",
+          "count": 2
+        }
+      ],
+      "urgent": true,
+      "voice": "3가구 대피 중, 4명 증원 필요",
+      "voiceBy": "북부서 경비작전계(재난담당) 총괄 건의"
+    },
+    {
+      "id": "s5",
+      "type": "road",
+      "jur": "남부서",
+      "name": "도담 방축천 하부통로",
+      "units": [
+        {
+          "name": "아름지구대",
+          "count": 2
+        },
+        {
+          "name": "교통순찰대",
+          "count": 2
+        }
+      ],
+      "urgent": false,
+      "voice": "진입 통제 완료 · 현 경력 유지",
+      "voiceBy": "대테러계 상황실 확인"
+    },
+    {
+      "id": "s3",
+      "type": "road",
+      "jur": "북부서",
+      "name": "조치원 하부도로",
+      "units": [
+        {
+          "name": "조치원지구대",
+          "count": 2
+        }
+      ],
+      "urgent": false,
+      "voice": "양방향 차단 완료 · 현 경력 유지",
+      "voiceBy": "대테러계 상황실 확인"
+    }
+  ],
+  "reqs": [
+    {
+      "id": "q1",
+      "agency": "소방",
+      "jur": "남부서",
+      "title": "반곡 삼성천 하부도로 차량 고립",
+      "units": [
+        {
+          "name": "2기동대",
+          "count": 4
+        },
+        {
+          "name": "보람지구대",
+          "count": 2
+        }
+      ],
+      "done": false
+    },
+    {
+      "id": "q2",
+      "agency": "시청",
+      "jur": "북부서",
+      "title": "전의 국도1호선 산사태 주민대피",
+      "units": [
+        {
+          "name": "1기동대",
+          "count": 4
+        },
+        {
+          "name": "전의파출소",
+          "count": 2
+        }
+      ],
+      "done": false
+    }
+  ],
+  "focus": [
+    {
+      "id": "m1",
+      "text": "PS-LTE 경찰·소방·시청 공통통화 개시",
+      "done": false
+    },
+    {
+      "id": "m2",
+      "text": "지하차도 5cm 선제 차단 확인",
+      "done": false
+    },
+    {
+      "id": "m3",
+      "text": "서 경비작전계 재난담당 증원 건의 검토",
+      "done": false
+    },
+    {
+      "id": "m4",
+      "text": "지휘관 정시 카톡 상황보고",
+      "done": false
+    }
+  ]
+}
