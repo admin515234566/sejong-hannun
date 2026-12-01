@@ -1,0 +1,2453 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="세종 재난 한눈" />
+  <title>세종 재난 한눈 · 초심플 재난상황판</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23ef4444'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b1120'/%3E%3Ccircle cx='90' cy='90' r='44' fill='%23ef4444'/%3E%3Ccircle cx='90' cy='90' r='18' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%EC%84%B8%EC%A2%85%EC%9E%AC%EB%82%9CON%22%2C%22short_name%22%3A%22%EC%84%B8%EC%A2%85%EC%9E%AC%EB%82%9CON%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b1120%22%2C%22theme_color%22%3A%22%230b1120%22%7D" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1b2742;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --red-bd: rgba(239, 68, 68, 0.42);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-bd: rgba(245, 158, 11, 0.4);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.14);
+      --blue-bd: rgba(59, 130, 246, 0.4);
+      --green: #10b981;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+      line-height: 1.35;
+      word-break: keep-all;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea, select { font-family: inherit; }
+    .hidden { display: none !important; }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 14px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .app.has-dock {
+      padding-bottom: 92px;
+    }
+
+    /* ==================== TOP BAR ==================== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pulse-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.22);
+      flex-shrink: 0;
+    }
+    .pulse-dot.calm {
+      background: var(--green);
+      box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.22);
+    }
+    .pulse-dot.warn {
+      background: var(--amber);
+      box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.22);
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 1px;
+    }
+
+    .top-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 36px;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .icon-btn:hover { background: var(--surface-2); }
+    .icon-btn.admin-on {
+      background: var(--red-bg);
+      border-color: var(--red-bd);
+      color: #fca5a5;
+    }
+    .icon-btn.station-on {
+      background: var(--amber-bg);
+      border-color: var(--amber-bd);
+      color: #fcd34d;
+    }
+
+    /* ==================== MODE SWITCHER (실전 vs 23.7.15 시연) ==================== */
+    .mode-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      background: #0f172a;
+      padding: 4px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 8px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mode-btn.active.live {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+    .mode-btn.active.demo {
+      background: rgba(239, 68, 68, 0.24);
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+    }
+    .wx-card.demo-wx {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), var(--surface) 65%);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+    .wx-card.demo-wx .wx-title { color: #fca5a5; }
+
+    /* ==================== SEGMENT CONTROL ==================== */
+    .seg-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 9px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .seg-btn.active {
+      background: #ffffff;
+      color: #0b1120;
+    }
+
+    /* ==================== LIVE KMA WEATHER STRIP ==================== */
+    .wx-card {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.14), var(--surface) 65%);
+      border: 1px solid rgba(59, 130, 246, 0.34);
+      border-radius: 15px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .wx-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .wx-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #93c5fd;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .wx-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .wx-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .wx-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .wx-now {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+    }
+    .wx-temp {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+    .wx-desc {
+      font-size: 13px;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+    .wx-meta {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .wx-alert-bar {
+      font-size: 11px;
+      font-weight: 800;
+      color: #cbd5e1;
+      background: rgba(11, 17, 32, 0.55);
+      border-radius: 9px;
+      padding: 5px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* ==================== BLOCK 1: RAIN TOP 9 (3x3) ==================== */
+    .block-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      padding: 0 2px;
+      margin-bottom: 7px;
+      gap: 8px;
+    }
+
+    .rain-grid-9 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .rain-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 8px 8px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+      text-align: left;
+      color: inherit;
+    }
+    .rain-card:hover {
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .rain-card:active {
+      transform: scale(0.98);
+    }
+    .rain-card.hot {
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.16), var(--surface));
+      border-color: var(--red-bd);
+    }
+
+    .rain-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+    }
+
+    .rain-rank {
+      font-size: 9.5px;
+      font-weight: 900;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 1px 4px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+    .rain-card.hot .rain-rank {
+      background: rgba(239, 68, 68, 0.28);
+      color: #fecaca;
+    }
+
+    .rain-area {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .rain-val-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 3px;
+      margin-top: 1px;
+    }
+
+    .rain-val {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .rain-val span {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-left: 1px;
+    }
+
+    .rain-fc {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #fca5a5;
+      white-space: nowrap;
+    }
+
+    .rain-bar {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .rain-fill {
+      height: 100%;
+      background: var(--blue);
+      border-radius: 999px;
+    }
+    .rain-fill.hot { background: var(--red); }
+    .rain-fill.mid { background: var(--amber); }
+
+    .cctv-chip {
+      margin-top: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      width: 100%;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.32);
+      color: #93c5fd;
+      border-radius: 7px;
+      padding: 3px 4px;
+      font-size: 9.5px;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    /* ==================== BLOCK 2: TRAFFIC-LIGHT CARDS ==================== */
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 9px;
+      flex-wrap: wrap;
+    }
+
+    .fpill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .fpill.active {
+      background: var(--surface-2);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .site-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .site-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .site-card.sig-red {
+      border-color: var(--red-bd);
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.14), var(--surface) 60%);
+    }
+    .site-card.sig-amber {
+      border-color: var(--amber-bd);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), var(--surface) 60%);
+    }
+    .site-card.sig-blue {
+      border-color: var(--blue-bd);
+    }
+
+    .site-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .site-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .jur-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .site-name {
+      font-size: 15.5px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .sig-tag {
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sig-tag.red { background: var(--red); color: #fff; }
+    .sig-tag.amber { background: var(--amber); color: #0b1120; }
+    .sig-tag.blue { background: var(--blue-bg); color: #93c5fd; border: 1px solid var(--blue-bd); }
+
+    .deploy-box {
+      background: rgba(11, 17, 32, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 11px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .deploy-line {
+      font-size: 13px;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.45;
+    }
+    .deploy-line strong {
+      color: #60a5fa;
+      font-weight: 900;
+    }
+
+    .voice-line {
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 8px 11px;
+      border-radius: 10px;
+      line-height: 1.4;
+    }
+    .voice-line.urgent {
+      background: var(--red-bg);
+      color: #fecaca;
+      border: 1px solid rgba(239, 68, 68, 0.25);
+    }
+    .voice-line.calm {
+      background: var(--blue-bg);
+      color: #bfdbfe;
+    }
+
+    .voice-meta {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .admin-row {
+      display: flex;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .act-btn {
+      flex: 1;
+      min-width: 72px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #fff;
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .act-btn.add {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+    .act-btn.warn {
+      background: var(--amber-bg);
+      border-color: var(--amber-bd);
+      color: #fcd34d;
+    }
+    .act-btn.done {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    /* ==================== FLOATING BOTTOM DOCK (AUTHORIZED ONLY) ==================== */
+    .dock {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 532px;
+      z-index: 40;
+      background: rgba(19, 28, 49, 0.94);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 8px;
+      display: flex;
+      gap: 6px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .dock-btn {
+      flex: 1;
+      border: none;
+      border-radius: 13px;
+      padding: 11px 6px;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      color: #fff;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .dock-btn.primary { background: var(--blue); }
+    .dock-btn.alert { background: var(--red); }
+    .dock-btn.amber { background: #d97706; }
+
+    .badge-cnt {
+      background: #fff;
+      color: var(--red);
+      font-size: 11px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    /* ==================== MODALS (BOTTOM SHEET STYLE) ==================== */
+    .sheet-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(5, 9, 18, 0.76);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #131c31;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .sheet-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .x-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: none;
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .dark-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #0b1120;
+      color: #fff;
+      font-size: 13.5px;
+      margin-bottom: 10px;
+    }
+    .dark-input.pin {
+      font-size: 22px;
+      text-align: center;
+      letter-spacing: 0.35em;
+      font-weight: 900;
+    }
+
+    .sheet-card {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 9px;
+    }
+
+    .role-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    .role-tab {
+      border: 1px solid var(--border);
+      background: #0b1120;
+      color: var(--muted);
+      border-radius: 11px;
+      padding: 9px 5px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .role-tab.active {
+      background: var(--blue-bg);
+      border-color: var(--blue-bd);
+      color: #fff;
+    }
+
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .stg-btn {
+      border: 1px solid var(--border);
+      background: #0b1120;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 9px 4px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .stg-btn.active { background: var(--red); color: #fff; border-color: var(--red); }
+
+    .memo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .memo-item.done { opacity: 0.45; text-decoration: line-through; }
+
+    .unit-edit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 6px;
+    }
+    .unit-qty-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: #fff;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .mini-btn.del {
+      background: var(--red-bg);
+      border-color: var(--red-bd);
+      color: #fca5a5;
+    }
+
+    .cctv-cam-card {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+    }
+    .cctv-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .cctv-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .cctv-link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-decoration: none;
+      background: var(--surface-2);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 9px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .cctv-link-btn.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 18px;
+      transform: translateX(-50%);
+      z-index: 95;
+      background: #ffffff;
+      color: #0b1120;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    @media (max-width: 390px) {
+      .rain-area { font-size: 10.5px; }
+      .rain-val { font-size: 13.5px; }
+      .rain-fc { font-size: 9px; }
+      .site-name { font-size: 14.5px; }
+      .deploy-line { font-size: 12.5px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app" id="appRoot">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="pulse-dot" id="statusDot"></span>
+        <div>
+          <div class="brand-name">세종 재난 한눈</div>
+          <div class="brand-meta" id="topMeta">호우경보 · --:-- · 현황 열람</div>
+        </div>
+      </div>
+      <div class="top-btns">
+        <button type="button" class="icon-btn" id="btnSyncNow" title="최신 현황 불러오기">🔄</button>
+        <button type="button" class="icon-btn" id="btnLock">🔒 권한 로그인</button>
+      </div>
+    </header>
+
+    <!-- MODE SWITCHER: 실전(현재 날씨) vs 시연(23.7.15 오송급) -->
+    <div class="mode-bar" role="tablist" aria-label="운영 모드 선택">
+      <button type="button" class="mode-btn active live" data-mode="live">📡 실전 (현재 날씨)</button>
+      <button type="button" class="mode-btn demo" data-mode="demo">🎬 시연 (23.7.15 오송급)</button>
+    </div>
+
+    <!-- JURISDICTION SEGMENT: 전체 - 남부서 - 북부서 -->
+    <nav class="seg-bar" aria-label="관할 선택">
+      <button type="button" class="seg-btn active" data-jur="all">전체</button>
+      <button type="button" class="seg-btn" data-jur="남부서">남부서</button>
+      <button type="button" class="seg-btn" data-jur="북부서">북부서</button>
+    </nav>
+
+    <!-- LIVE WEATHER STRIP (기상청 날씨알리미 기준) -->
+    <section class="wx-card" id="wxCard" aria-label="현재 세종시 기상상황">
+      <div class="wx-top">
+        <span class="wx-title">🌤️ 현재 기상상황 · 세종시 <span id="wxSourceTag" style="opacity:0.8;font-weight:700;">(기상청 날씨알리미 기준)</span></span>
+        <div class="wx-actions">
+          <button type="button" class="wx-pill" id="btnRefreshWx">🔄 갱신</button>
+          <a href="https://www.weather.go.kr/w/wnuri-fct2021/weather/warning.do" target="_blank" rel="noopener noreferrer" class="wx-pill">기상청 특보 ↗</a>
+        </div>
+      </div>
+      <div class="wx-main">
+        <div class="wx-now">
+          <span class="wx-temp" id="wxTemp">13.0℃</span>
+          <span class="wx-desc" id="wxDesc">맑음</span>
+        </div>
+        <div class="wx-meta" id="wxMetrics">강수 0.0mm · 바람 2.0m/s · 습도 40%</div>
+      </div>
+      <div class="wx-alert-bar">
+        <span id="wxWarnTxt">특보: 세종시 발효 특보 없음 (모레 새벽~낮 가끔 비 예보)</span>
+        <span id="wxTimeTxt" style="color:#94a3b8;white-space:nowrap;">기준 --:--</span>
+      </div>
+    </section>
+
+    <!-- BLOCK 1: RAIN TOP 9 (3x3 GRID + NEARBY LIVE CCTV) -->
+    <section aria-label="강우 집중 구역 TOP 9">
+      <div class="block-label">
+        <span>🌧️ 비 집중 TOP 9 (강수량순 · 실시간 CCTV)</span>
+        <span id="rainTotalBadge">시간당 최대 42mm</span>
+      </div>
+      <div class="rain-grid-9" id="rainTop9"></div>
+    </section>
+
+    <!-- BLOCK 2: HAZARD & DEPLOYMENT TRAFFIC-LIGHT CARDS -->
+    <section aria-label="위험 및 경력 투입 현황">
+      <div class="block-label">
+        <span>🚨 현장 위험·통제 및 배치경력</span>
+        <span id="deployTotalBadge">총 배치 0명</span>
+      </div>
+      <div class="filter-pills" id="filterPills">
+        <button type="button" class="fpill active" data-flt="all">전체</button>
+        <button type="button" class="fpill" data-flt="urgent">🔴 긴급·증원건의</button>
+        <button type="button" class="fpill" data-flt="road">🟠 도로통제</button>
+      </div>
+      <div class="site-list" id="siteList"></div>
+    </section>
+  </div>
+
+  <!-- FLOATING BOTTOM DOCK: 대테러계(실무자) 전용 -->
+  <div class="dock hidden" id="dockCounter">
+    <button type="button" class="dock-btn alert" id="btnOpenReq">
+      🏛️ 시청·소방 <span class="badge-cnt" id="reqCntBadge">2</span>
+    </button>
+    <button type="button" class="dock-btn primary" id="btnOpenKakao">📋 카톡보고</button>
+    <button type="button" class="dock-btn" id="btnOpenSettings">⚙️ 대테러계 관리</button>
+  </div>
+
+  <!-- FLOATING BOTTOM DOCK: 관할서 경비작전계 재난담당 전용 -->
+  <div class="dock hidden" id="dockStation">
+    <button type="button" class="dock-btn amber" id="btnOpenStationSuggest">📢 경력 증원 건의 작성</button>
+    <button type="button" class="dock-btn" id="btnStationLogout">🔒 잠그기</button>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Role & PIN Login Modal -->
+  <div id="pinSheet" class="sheet-bg hidden" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="pinTitle">🔐 권한별 인증</h3>
+        <button type="button" class="x-btn" data-close="pinSheet">닫기</button>
+      </div>
+      <div class="role-tabs" id="roleTabs">
+        <button type="button" class="role-tab active" data-role="counter">대테러계<br/><span style="font-weight:600;opacity:0.75;">현황 총괄·작성</span></button>
+        <button type="button" class="role-tab" data-role="station_nambu">남부서 재난담당<br/><span style="font-weight:600;opacity:0.75;">경비작전계 건의</span></button>
+        <button type="button" class="role-tab" data-role="station_bukbu">북부서 재난담당<br/><span style="font-weight:600;opacity:0.75;">경비작전계 건의</span></button>
+      </div>
+      <div id="roleHint" style="font-size:11.5px;color:#94a3b8;margin-bottom:10px;line-height:1.45;">
+        대테러계 실무자 전용: 상황판 현황 작성·경력 편성·시청/소방 승인·카톡보고 (초기 비번 1120)
+      </div>
+      <input type="password" id="pinInput" class="dark-input pin" inputmode="numeric" maxlength="12" placeholder="••••" autocomplete="off" />
+      <div id="pinErr" style="color:#f87171;font-size:12px;font-weight:800;margin-bottom:10px;" class="hidden">비밀번호가 맞지 않습니다.</div>
+      <button type="button" class="dock-btn primary" style="width:100%;" id="btnPinOk">권한 모드 열기</button>
+    </div>
+  </div>
+
+  <!-- Nearby Live CCTV Modal -->
+  <div id="cctvSheet" class="sheet-bg hidden" role="dialog" aria-modal="true" aria-labelledby="cctvTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="cctvTitle">📹 인근 실시간 CCTV</h3>
+        <button type="button" class="x-btn" data-close="cctvSheet">닫기</button>
+      </div>
+      <div id="cctvAreaMeta" style="font-size:12px;color:#94a3b8;margin-bottom:10px;"></div>
+      <div id="cctvCamList"></div>
+      <div style="font-size:11.5px;color:#94a3b8;background:#0b1120;border:1px solid var(--border);border-radius:12px;padding:10px 11px;line-height:1.5;margin-top:8px;">
+        • 공식 실시간 영상은 보안 정책상 새 창(세종시 교통정보시스템 · 경찰청 UTIC · 세종엔)에서 즉시 재생됩니다.<br/>
+        • 대테러계 권한 로그인 시 해당 구역의 내부망 CCTV 바로가기 URL을 직접 추가할 수 있습니다.
+      </div>
+      <div id="cctvAdminAdd" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+        <div class="block-label" style="margin-bottom:6px;">대테러계 전용 · CCTV 링크 추가</div>
+        <input type="text" id="newCctvName" class="dark-input" placeholder="지점명 (예: 미호강 세월교 하천CCTV)" style="margin-bottom:6px;" />
+        <input type="url" id="newCctvUrl" class="dark-input" placeholder="https://... (실시간 영상 URL)" style="margin-bottom:8px;" />
+        <button type="button" class="dock-btn primary" style="width:100%;padding:9px;" id="btnAddCctv">CCTV 지점 추가</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unit Deployment Editor Modal (대테러계 전용) -->
+  <div id="unitSheet" class="sheet-bg hidden" role="dialog" aria-modal="true" aria-labelledby="unitTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="unitTitle">👮 배치경력 부대별 편집 (대테러계)</h3>
+        <button type="button" class="x-btn" data-close="unitSheet">닫기</button>
+      </div>
+      <div id="unitSiteLabel" style="font-size:13px;font-weight:800;color:#60a5fa;margin-bottom:10px;"></div>
+      <div id="unitListWrap"></div>
+      <div style="display:flex;gap:6px;margin-top:10px;margin-bottom:10px;">
+        <input type="text" id="newUnitName" class="dark-input" style="margin-bottom:0;flex:2;" placeholder="부대명 (예: 2기동대, 한솔지구대, 특공대)" />
+        <input type="number" id="newUnitCnt" class="dark-input" style="margin-bottom:0;flex:1;min-width:68px;" min="1" max="99" value="2" />
+        <button type="button" class="x-btn" style="background:#3b82f6;color:#fff;" id="btnAddUnit">추가</button>
+      </div>
+      <button type="button" class="dock-btn primary" style="width:100%;" id="btnSaveUnits">배치경력 반영</button>
+    </div>
+  </div>
+
+  <!-- Station Disaster Officer Reinforcement Suggestion Modal (관할서 경비작전계 재난담당 전용) -->
+  <div id="suggestSheet" class="sheet-bg hidden" role="dialog" aria-modal="true" aria-labelledby="suggestTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="suggestTitle">📢 경력 추가 건의 (서 경비작전계 재난담당)</h3>
+        <button type="button" class="x-btn" data-close="suggestSheet">닫기</button>
+      </div>
+      <div style="font-size:12px;color:#fcd34d;background:var(--amber-bg);border:1px solid var(--amber-bd);border-radius:11px;padding:9px 11px;margin-bottom:12px;line-height:1.45;">
+        현장 보고를 관할경찰서 경비작전계 재난담당이 총괄 판단하여 일원화 건의합니다. 제출 시 상황판에 즉시 표출되며 대테러계에서 최종 반영합니다.
+      </div>
+      <label for="sugSiteSel" style="display:block;font-size:12px;font-weight:800;color:#94a3b8;margin-bottom:5px;">대상 지점 (관할서 소속)</label>
+      <select id="sugSiteSel" class="dark-input"></select>
+
+      <label for="sugCount" style="display:block;font-size:12px;font-weight:800;color:#94a3b8;margin-bottom:5px;">건의 증원 인원 (명)</label>
+      <input type="number" id="sugCount" class="dark-input" min="1" max="50" value="4" />
+
+      <label for="sugReason" style="display:block;font-size:12px;font-weight:800;color:#94a3b8;margin-bottom:5px;">총괄 판단 사유</label>
+      <input type="text" id="sugReason" class="dark-input" placeholder="예: 수위 급상승, 4명 증원 필요" />
+
+      <details style="margin-bottom:10px;background:#0b1120;border:1px solid var(--border);border-radius:11px;padding:8px 10px;">
+        <summary style="font-size:11.5px;font-weight:800;color:#94a3b8;cursor:pointer;">☁️ 실시간 전송용 GitHub 토큰 설정 (최초 1회)</summary>
+        <div style="margin-top:8px;">
+          <input type="text" id="sugGhRepo" class="dark-input" style="margin-bottom:6px;font-size:12px;" placeholder="아이디/저장소 (예: myid/sejong-hannun)" />
+          <input type="password" id="sugGhToken" class="dark-input" style="margin-bottom:6px;font-size:12px;" placeholder="대테러계에서 공유받은 GitHub 토큰" autocomplete="off" />
+          <button type="button" class="x-btn" style="background:#3b82f6;color:#fff;width:100%;padding:8px;" id="btnSaveSugGh">토큰 저장</button>
+        </div>
+      </details>
+
+      <button type="button" class="dock-btn amber" style="width:100%;" id="btnSubmitSuggest">대테러계에 증원 건의 등록</button>
+    </div>
+  </div>
+
+  <!-- Agency Requests Modal (대테러계 전용) -->
+  <div id="reqSheet" class="sheet-bg hidden" role="dialog" aria-modal="true" aria-labelledby="reqTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="reqTitle">🏛️ 시청·소방 요청함 (대테러계 전용)</h3>
+        <button type="button" class="x-btn" data-close="reqSheet">닫기</button>
+      </div>
+      <div id="reqListWrap"></div>
+    </div>
+  </div>
+
+  <!-- KakaoTalk Report Modal (대테러계 전용) -->
+  <div id="kakaoSheet" class="sheet-bg hidden" role="dialog" aria-modal="true" aria-labelledby="kakaoTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="kakaoTitle">📋 지휘관 카톡 보고</h3>
+        <button type="button" class="x-btn" data-close="kakaoSheet">닫기</button>
+      </div>
+      <textarea id="kakaoText" class="dark-input" style="min-height:230px;line-height:1.5;font-size:13px;" aria-label="카톡 보고서"></textarea>
+      <button type="button" class="dock-btn primary" style="width:100%;" id="btnCopyKakao">📋 복사하기</button>
+    </div>
+  </div>
+
+  <!-- Counter-Terrorism Admin Settings Modal (대테러계 전용) -->
+  <div id="settingsSheet" class="sheet-bg hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="settingsTitle">⚙️ 상황 관리 (대테러계 실무자 전용)</h3>
+        <button type="button" class="x-btn" data-close="settingsSheet">닫기</button>
+      </div>
+
+      <div class="block-label" style="margin-bottom:6px;">재난 단계</div>
+      <div class="stage-grid" id="stageGrid">
+        <button type="button" class="stg-btn" data-stg="normal">평시</button>
+        <button type="button" class="stg-btn" data-stg="advisory">주의보</button>
+        <button type="button" class="stg-btn" data-stg="warning">경보</button>
+        <button type="button" class="stg-btn" data-stg="critical">심각</button>
+      </div>
+
+      <div class="block-label" style="margin-bottom:6px;">신규 위험·통제 지점 등록</div>
+      <div class="sheet-card" style="margin-bottom:14px;">
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <select id="newSiteJur" class="dark-input" style="margin-bottom:0;flex:1;">
+            <option value="남부서">남부서</option>
+            <option value="북부서">북부서</option>
+          </select>
+          <select id="newSiteType" class="dark-input" style="margin-bottom:0;flex:1;">
+            <option value="flood">범람·침수</option>
+            <option value="collapse">붕괴·토사</option>
+            <option value="road">도로통제</option>
+          </select>
+        </div>
+        <input type="text" id="newSiteName" class="dark-input" style="margin-bottom:6px;" placeholder="지점명 (예: 한솔 첫마을 지하차도)" />
+        <input type="text" id="newSiteUnits" class="dark-input" style="margin-bottom:8px;" placeholder="초기 배치 (예: 2기동대 4, 한솔지구대 2)" />
+        <button type="button" class="dock-btn primary" style="width:100%;padding:9px;" id="btnAddSite">지점 현황판에 등록</button>
+      </div>
+
+      <div class="block-label" style="margin-bottom:6px;">관련기능 중점사항 (대테러계 확인용)</div>
+      <div id="focusWrap" style="margin-bottom:14px;"></div>
+
+      <div class="block-label" style="margin-bottom:6px;">☁️ GitHub 실시간 동기화 (전 직원 자동 반영)</div>
+      <div class="sheet-card" style="margin-bottom:14px;">
+        <div id="ghStatusTxt" style="font-size:11.5px;color:#94a3b8;margin-bottom:8px;line-height:1.45;">
+          미연결 (현재 기기만 저장) · 토큰을 1회 저장하면 수정 즉시 전 직원 폰에 자동 반영됩니다.
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <input type="text" id="ghRepoInput" class="dark-input" style="margin-bottom:0;flex:2;font-size:12.5px;" placeholder="아이디/저장소 (예: myid/sejong-hannun)" />
+          <input type="text" id="ghBranchInput" class="dark-input" style="margin-bottom:0;flex:1;min-width:68px;font-size:12.5px;" value="main" placeholder="main" />
+        </div>
+        <input type="password" id="ghTokenInput" class="dark-input" style="margin-bottom:8px;font-size:12.5px;" placeholder="GitHub 토큰 (Fine-grained PAT · Contents 쓰기)" autocomplete="off" />
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="dock-btn primary" style="padding:9px;font-size:12px;" id="btnSaveGh">연결 저장 및 즉시 게시</button>
+          <button type="button" class="x-btn" style="color:#fca5a5;" id="btnClearGh">해제</button>
+        </div>
+      </div>
+
+      <div class="block-label" style="margin-bottom:6px;">비밀번호 변경 · 데이터</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <select id="pinTargetRole" class="dark-input" style="margin-bottom:0;width:130px;flex-shrink:0;">
+          <option value="counter">대테러계</option>
+          <option value="station">서 재난담당</option>
+        </select>
+        <input type="password" id="newPinInput" class="dark-input" style="margin-bottom:0;" inputmode="numeric" placeholder="새 비밀번호 (4자리+)" />
+        <button type="button" class="x-btn" style="background:#3b82f6;color:#fff;" id="btnSavePin">변경</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="x-btn" id="btnExport">JSON 저장</button>
+        <label class="x-btn" style="cursor:pointer;">JSON 불러오기<input type="file" id="importInput" accept=".json" class="hidden" /></label>
+        <button type="button" class="x-btn" style="color:#fca5a5;" id="btnReset">초기화</button>
+        <button type="button" class="x-btn" style="margin-left:auto;" id="btnLogout">잠그기 🔒</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORE_KEY = 'sejong_tesla_disaster_v3';
+
+      function hashPin(str) {
+        var h = 5381, s = 'sj_t2_' + String(str);
+        for (var i = 0; i < s.length; i++) { h = ((h << 5) + h) + s.charCodeAt(i); h = h & h; }
+        return 'p_' + Math.abs(h).toString(16);
+      }
+
+      var STAGES = {
+        normal:   { label: '평시',     dot: 'calm', scale: 0,    hr: 0,  fc: 0  },
+        advisory: { label: '호우주의보', dot: 'warn', scale: 0.45, hr: 22, fc: 30 },
+        warning:  { label: '호우경보',  dot: 'red',  scale: 0.85, hr: 42, fc: 55 },
+        critical: { label: '심각(극한)', dot: 'red',  scale: 1.35, hr: 68, fc: 85 }
+      };
+
+      var PORTAL_SEJONG_CCTV = 'https://bis.sejong.go.kr/web/atms/atms_map.view?type=1';
+      var PORTAL_UTIC_CCTV   = 'https://www.utic.go.kr/map/map.do';
+      var PORTAL_SEJONGN     = 'https://sejongn2.kr/m/cctvs';
+
+      /* 18개 세종시 주요 읍·면·동 (남부서 9곳 + 북부서 9곳) — 전체/남부서/북부서 어느 탭에서도 3x3 TOP 9 표출 */
+      var DEFAULT_RAIN_POOL = [
+        {
+          id: 'r1', name: '연서면', jur: '북부서', base: 268, fc: 75,
+          cams: [
+            { name: '월암교', addr: '연서면 봉암리 723', url: PORTAL_SEJONG_CCTV },
+            { name: '용암삼거리', addr: '연서면 용암리 315-1', url: PORTAL_SEJONG_CCTV },
+            { name: '신대2리 마을회관앞', addr: '연서면 신대리 586-73', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r2', name: '부강면', jur: '북부서', base: 254, fc: 70,
+          cams: [
+            { name: '부용로타리', addr: '부강면 부강리 541-4', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r3', name: '금남면', jur: '남부서', base: 248, fc: 68,
+          cams: [
+            { name: '자이e편한세상L4아파트 앞', addr: '금남면 석교리 77-8', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r4', name: '장군면', jur: '남부서', base: 236, fc: 65,
+          cams: [
+            { name: '한다리삼거리', addr: '장군면 대교리 677', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r5', name: '조치원읍', jur: '북부서', base: 229, fc: 62,
+          cams: [
+            { name: '조치원역 로타리', addr: '조치원읍 원리 14', url: PORTAL_SEJONG_CCTV },
+            { name: '죽림오거리', addr: '조치원읍 죽림리 256-2', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r6', name: '반곡·집현', jur: '남부서', base: 218, fc: 60,
+          cams: [
+            { name: '반곡 교차로', addr: '반곡동 761', url: PORTAL_SEJONG_CCTV },
+            { name: '한국개발연구원 교차로', addr: '반곡동 산 154', url: PORTAL_SEJONG_CCTV },
+            { name: '배움 교차로', addr: '반곡동 63-10', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r7', name: '한솔동', jur: '남부서', base: 212, fc: 58,
+          cams: [
+            { name: '첫마을우회국도지하차도위', addr: '한솔동 1227', url: PORTAL_SEJONG_CCTV },
+            { name: '첫마을삼성아파트', addr: '한솔동 983', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r8', name: '전동면', jur: '북부서', base: 205, fc: 55,
+          cams: [
+            { name: '전동삼거리', addr: '전동면 노장리 651-2', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r9', name: '보람·대평', jur: '남부서', base: 198, fc: 52,
+          cams: [
+            { name: '세종지하차도 위', addr: '대평동 265-9', url: PORTAL_SEJONG_CCTV },
+            { name: '보람지하차도 위', addr: '보람동 313-1', url: PORTAL_SEJONG_CCTV },
+            { name: '대평지하차도 위', addr: '대평동 269-30', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r10', name: '도담·어진', jur: '남부서', base: 94, fc: 38,
+          cams: [
+            { name: '청사온실뒷편지하차도위', addr: '도담동 107', url: PORTAL_SEJONG_CCTV },
+            { name: '행복아파트남측 1차', addr: '도담동 140-2', url: PORTAL_SEJONG_CCTV },
+            { name: '국립세종도서관', addr: '어진동 122-1', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r11', name: '연기면', jur: '남부서', base: 91, fc: 36,
+          cams: [
+            { name: '세종 교차로', addr: '연기면 세종리 841', url: PORTAL_SEJONG_CCTV },
+            { name: '월산공단입구', addr: '연기면 한별리 산 42', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r12', name: '고운·아름', jur: '남부서', base: 311, fc: 80, real23: true,
+          cams: [
+            { name: '너비뜰교차로', addr: '고운동 2054', url: PORTAL_SEJONG_CCTV },
+            { name: '보듬7로 달빛교차로', addr: '아름동 61', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r13', name: '나성·새롬', jur: '남부서', base: 82, fc: 32,
+          cams: [
+            { name: '국세청사거리', addr: '나성동 472-4', url: PORTAL_SEJONG_CCTV },
+            { name: '도시통합정보센터앞', addr: '나성동 361-144', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r14', name: '전의면', jur: '북부서', base: 96, fc: 39,
+          cams: [
+            { name: '전의 국도1호선 인근', addr: '전의면 주요도로 (UTIC·교통정보)', url: PORTAL_UTIC_CCTV }
+          ]
+        },
+        {
+          id: 'r15', name: '연동면', jur: '북부서', base: 89, fc: 35,
+          cams: [
+            { name: '연동면 주요교차로', addr: '연동면 국지도96호선 인근', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r16', name: '소정면', jur: '북부서', base: 84, fc: 33,
+          cams: [
+            { name: '소정면 국도1호선', addr: '소정면 주요도로 (UTIC)', url: PORTAL_UTIC_CCTV }
+          ]
+        },
+        {
+          id: 'r17', name: '합강동', jur: '북부서', base: 79, fc: 30,
+          cams: [
+            { name: '5생활권·합강 인근', addr: '합강동 주요도로 (교통정보)', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r18', name: '연서 신대', jur: '북부서', base: 75, fc: 28,
+          cams: [
+            { name: '신대2리 마을회관앞', addr: '연서면 신대리 586-73', url: PORTAL_SEJONG_CCTV }
+          ]
+        }
+      ];
+
+      var DEFAULT_SITES = [
+        {
+          id: 's1', type: 'flood', jur: '북부서',
+          name: '연서 미호강 세월교',
+          units: [
+            { name: '조치원지구대', count: 2 },
+            { name: '교통순찰대', count: 2 }
+          ],
+          urgent: true,
+          voice: '수위 급상승, 4명 증원 필요',
+          voiceBy: '북부서 경비작전계(재난담당) 총괄 건의'
+        },
+        {
+          id: 's4', type: 'flood', jur: '남부서',
+          name: '금남·한솔 수변 하부도로',
+          units: [
+            { name: '2기동대', count: 7 },
+            { name: '한솔지구대', count: 2 },
+            { name: '특공대', count: 1 }
+          ],
+          urgent: false,
+          voice: '양방향 전면 차단 완료 · 현 경력 유지',
+          voiceBy: '대테러계 상황실 확인'
+        },
+        {
+          id: 's2', type: 'collapse', jur: '북부서',
+          name: '부강 저지대 옹벽 토사',
+          units: [
+            { name: '1기동대', count: 4 },
+            { name: '부강파출소', count: 2 }
+          ],
+          urgent: true,
+          voice: '3가구 대피 중, 4명 증원 필요',
+          voiceBy: '북부서 경비작전계(재난담당) 총괄 건의'
+        },
+        {
+          id: 's5', type: 'road', jur: '남부서',
+          name: '도담 방축천 하부통로',
+          units: [
+            { name: '아름지구대', count: 2 },
+            { name: '교통순찰대', count: 2 }
+          ],
+          urgent: false,
+          voice: '진입 통제 완료 · 현 경력 유지',
+          voiceBy: '대테러계 상황실 확인'
+        },
+        {
+          id: 's3', type: 'road', jur: '북부서',
+          name: '조치원 하부도로',
+          units: [
+            { name: '조치원지구대', count: 2 }
+          ],
+          urgent: false,
+          voice: '양방향 차단 완료 · 현 경력 유지',
+          voiceBy: '대테러계 상황실 확인'
+        }
+      ];
+
+      var DEFAULT_REQS = [
+        {
+          id: 'q1', agency: '소방', jur: '남부서',
+          title: '반곡 삼성천 하부도로 차량 고립',
+          units: [{ name: '2기동대', count: 4 }, { name: '보람지구대', count: 2 }],
+          done: false
+        },
+        {
+          id: 'q2', agency: '시청', jur: '북부서',
+          title: '전의 국도1호선 산사태 주민대피',
+          units: [{ name: '1기동대', count: 4 }, { name: '전의파출소', count: 2 }],
+          done: false
+        }
+      ];
+
+      var DEFAULT_FOCUS = [
+        { id: 'm1', text: 'PS-LTE 경찰·소방·시청 공통통화 개시', done: false },
+        { id: 'm2', text: '지하차도 5cm 선제 차단 확인', done: false },
+        { id: 'm3', text: '서 경비작전계 재난담당 증원 건의 검토', done: false },
+        { id: 'm4', text: '지휘관 정시 카톡 상황보고', done: false }
+      ];
+
+      function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+      function siteTotal(site) {
+        if (!site || !Array.isArray(site.units)) return 0;
+        return site.units.reduce(function (sum, u) { return sum + (parseInt(u.count, 10) || 0); }, 0);
+      }
+
+      function formatUnits(site) {
+        if (!site || !Array.isArray(site.units) || site.units.length === 0) return '미배치';
+        return site.units
+          .filter(function (u) { return (parseInt(u.count, 10) || 0) > 0; })
+          .map(function (u) { return u.name + '(' + u.count + '명)'; })
+          .join(', ');
+      }
+
+      var state = {
+        /* mode: 'live' (실전 현재날씨) | 'demo' (23.7.15 오송급 시연) */
+        mode: 'live',
+        /* role: 'viewer' | 'counter' (대테러계) | 'station_nambu' | 'station_bukbu' */
+        role: 'viewer',
+        counterPinHash: hashPin('1120'),
+        stationPinHash: hashPin('2220'),
+        jur: 'all',
+        stage: 'normal',
+        filter: 'all',
+        rainPool: clone(DEFAULT_RAIN_POOL),
+        liveSites: [],
+        sites: clone(DEFAULT_SITES),
+        reqs: clone(DEFAULT_REQS),
+        focus: clone(DEFAULT_FOCUS)
+      };
+
+      var selectedLoginRole = 'counter';
+      var activeCctvAreaId = null;
+      var activeUnitSiteId = null;
+      var draftUnits = [];
+
+      function load() {
+        try {
+          var raw = localStorage.getItem(STORE_KEY);
+          if (raw) {
+            var p = JSON.parse(raw);
+            if (p && typeof p === 'object') {
+              Object.keys(p).forEach(function (k) {
+                if (k in state && k !== 'role') state[k] = p[k];
+              });
+            }
+          }
+        } catch (e) {}
+      }
+
+      function saveLocalOnly() {
+        try {
+          var copy = clone(state);
+          copy.role = 'viewer';
+          localStorage.setItem(STORE_KEY, JSON.stringify(copy));
+        } catch (e) {}
+      }
+
+      function save() {
+        saveLocalOnly();
+        if (isCounter() || isStation()) {
+          pushToGitHub();
+        }
+      }
+
+      /* ==================== GITHUB REALTIME SYNC (data.json) ==================== */
+      var GH_CFG_KEY = 'sejong_gh_sync_cfg_v1';
+      var ghCfg = { repo: '', branch: 'main', token: '' };
+      var syncMeta = { synced: false, updatedAt: '', busy: false };
+
+      function detectGhRepoFromHost() {
+        try {
+          var h = window.location.hostname || '';
+          if (h.endsWith('.github.io')) {
+            var owner = h.replace(/\.github\.io$/, '');
+            var segs = (window.location.pathname || '').split('/').filter(Boolean);
+            var repo = (segs.length && segs[0].indexOf('.') === -1) ? segs[0] : (owner + '.github.io');
+            return owner + '/' + repo;
+          }
+        } catch (e) {}
+        return '';
+      }
+
+      function loadGhCfg() {
+        try {
+          var raw = localStorage.getItem(GH_CFG_KEY);
+          if (raw) {
+            var p = JSON.parse(raw);
+            if (p && typeof p === 'object') {
+              ghCfg.repo = p.repo || '';
+              ghCfg.branch = p.branch || 'main';
+              ghCfg.token = p.token || '';
+            }
+          }
+        } catch (e) {}
+        if (!ghCfg.repo) ghCfg.repo = detectGhRepoFromHost();
+      }
+
+      function saveGhCfg() {
+        try { localStorage.setItem(GH_CFG_KEY, JSON.stringify(ghCfg)); } catch (e) {}
+      }
+
+      function toBase64Utf8(str) {
+        var bytes = new TextEncoder().encode(str);
+        var bin = '';
+        for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function syncPayload() {
+        return {
+          updatedAt: hhmm(),
+          updatedEpoch: Date.now(),
+          mode: state.mode,
+          stage: state.stage,
+          rainPool: state.rainPool,
+          liveSites: state.liveSites,
+          sites: state.sites,
+          reqs: state.reqs,
+          focus: state.focus
+        };
+      }
+
+      function applyRemotePayload(d) {
+        if (!d || typeof d !== 'object') return false;
+        if (d.mode === 'live' || d.mode === 'demo') state.mode = d.mode;
+        if (d.stage && STAGES[d.stage]) state.stage = d.stage;
+        if (Array.isArray(d.rainPool)) state.rainPool = d.rainPool;
+        if (Array.isArray(d.liveSites)) state.liveSites = d.liveSites;
+        if (Array.isArray(d.sites)) state.sites = d.sites;
+        if (Array.isArray(d.reqs)) state.reqs = d.reqs;
+        if (Array.isArray(d.focus)) state.focus = d.focus;
+        syncMeta.synced = true;
+        syncMeta.updatedAt = d.updatedAt || hhmm();
+        saveLocalOnly();
+        render();
+        return true;
+      }
+
+      function pullFromGitHub(showToast) {
+        if (typeof fetch !== 'function') return;
+        var host = '';
+        try { host = window.location.hostname || ''; } catch (e) {}
+        var isHosted = /^https:\/\//.test(window.location.href || '') && !/^(localhost|127\.0\.0\.1|unused\.url)$/.test(host) && host.indexOf('googleusercontent.com') === -1;
+        var repo = ghCfg.repo || detectGhRepoFromHost();
+        if (!isHosted && !repo) {
+          if (showToast) toast('GitHub Pages 배포 후 실시간 동기화가 작동합니다.');
+          return;
+        }
+        var urls = [];
+        if (repo) {
+          urls.push('https://raw.githubusercontent.com/' + repo + '/' + (ghCfg.branch || 'main') + '/data.json?t=' + Date.now());
+        }
+        if (isHosted) {
+          urls.push('./data.json?t=' + Date.now());
+        }
+
+        function tryNext(idx) {
+          if (idx >= urls.length) {
+            if (showToast) toast('게시된 최신 현황(data.json)이 아직 없습니다.');
+            return;
+          }
+          fetch(urls[idx], { cache: 'no-store' })
+            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(function (d) {
+              if (applyRemotePayload(d) && showToast) {
+                toast('☁️ 최신 현황 동기화 완료 (' + syncMeta.updatedAt + ')');
+              }
+            })
+            .catch(function () { tryNext(idx + 1); });
+        }
+        tryNext(0);
+      }
+
+      function pushToGitHub(reasonMsg) {
+        if (!ghCfg.repo || !ghCfg.token || typeof fetch !== 'function') return;
+        if (syncMeta.busy) return;
+        syncMeta.busy = true;
+        var apiUrl = 'https://api.github.com/repos/' + ghCfg.repo + '/contents/data.json';
+        var headers = {
+          'Authorization': 'Bearer ' + ghCfg.token,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json'
+        };
+
+        try {
+          fetch(apiUrl + '?ref=' + encodeURIComponent(ghCfg.branch || 'main'), { headers: headers })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .catch(function () { return null; })
+            .then(function (existing) {
+              var body = {
+                message: 'update disaster board (' + hhmm() + ')',
+                content: toBase64Utf8(JSON.stringify(syncPayload(), null, 2)),
+                branch: ghCfg.branch || 'main'
+              };
+              if (existing && existing.sha) body.sha = existing.sha;
+              return fetch(apiUrl, { method: 'PUT', headers: headers, body: JSON.stringify(body) });
+            })
+            .then(function (r) {
+              syncMeta.busy = false;
+              if (!r || !r.ok) throw new Error('GitHub API ' + (r ? r.status : 'ERR'));
+              syncMeta.synced = true;
+              syncMeta.updatedAt = hhmm();
+              updateGhStatusUi();
+              render();
+              toast(reasonMsg || '☁️ 전 직원 화면에 실시간 게시 완료');
+            })
+            .catch(function () {
+              syncMeta.busy = false;
+              toast('GitHub 게시 실패 — 저장소 이름과 토큰 권한을 확인해 주세요.');
+            });
+        } catch (err) {
+          syncMeta.busy = false;
+          toast('네트워크 오류로 GitHub 게시에 실패했습니다.');
+        }
+      }
+
+      function updateGhStatusUi() {
+        var el = document.getElementById('ghStatusTxt');
+        if (!el) return;
+        if (ghCfg.repo && ghCfg.token) {
+          el.style.color = '#6ee7b7';
+          el.textContent = '🟢 연결됨 (' + ghCfg.repo + ') · 수정 시 전 직원 폰에 자동 반영됩니다.' + (syncMeta.updatedAt ? ' (최근 ' + syncMeta.updatedAt + ')' : '');
+        } else if (ghCfg.repo) {
+          el.style.color = '#93c5fd';
+          el.textContent = '🔵 열람 연동 (' + ghCfg.repo + ') · 작성 게시를 하려면 GitHub 토큰을 1회 입력해 주세요.';
+        } else {
+          el.style.color = '#94a3b8';
+          el.textContent = '미연결 (현재 기기만 저장) · GitHub 저장소와 토큰을 입력하면 전 직원 폰에 자동 반영됩니다.';
+        }
+      }
+
+
+      var toastT = null;
+      function toast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastT) clearTimeout(toastT);
+        toastT = setTimeout(function () { el.classList.add('hidden'); }, 2300);
+      }
+
+      function hhmm() {
+        var d = new Date();
+        var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+        return p(d.getHours()) + ':' + p(d.getMinutes());
+      }
+
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function openSheet(id) { document.getElementById(id).classList.remove('hidden'); }
+      function closeSheet(id) { document.getElementById(id).classList.add('hidden'); }
+
+      function copyStr(text, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { toast(msg); }).catch(function () { fbCopy(text, msg); });
+        } else { fbCopy(text, msg); }
+      }
+      function fbCopy(text, msg) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); toast(msg); } catch (e) { toast('직접 복사해 주세요.'); }
+        document.body.removeChild(ta);
+      }
+
+      function isCounter() { return state.role === 'counter'; }
+      function isStation() { return state.role === 'station_nambu' || state.role === 'station_bukbu'; }
+      function stationJur() {
+        if (state.role === 'station_nambu') return '남부서';
+        if (state.role === 'station_bukbu') return '북부서';
+        return '';
+      }
+      function roleLabel() {
+        if (state.role === 'counter') return '대테러계 작성·관리';
+        if (state.role === 'station_nambu') return '남부서 경비작전계(건의권한)';
+        if (state.role === 'station_bukbu') return '북부서 경비작전계(건의권한)';
+        return '현황 열람';
+      }
+
+      function activeSites() {
+        return state.mode === 'demo' ? state.sites : state.liveSites;
+      }
+
+      function sortByJur(list) {
+        var order = { '남부서': 1, '북부서': 2 };
+        return list.slice().sort(function (a, b) {
+          var oa = order[a.jur] || 9;
+          var ob = order[b.jur] || 9;
+          return oa - ob;
+        });
+      }
+
+      /* Live Weather Fetch (Sejong 36.4800, 127.2890; fallback to KMA 12.01 baseline) */
+      var liveWx = {
+        temp: 13.0,
+        desc: '맑음',
+        rain: 0.0,
+        wind: 2.0,
+        hum: 40,
+        warn: '세종시 발효 특보 없음 (기상청 단기예보 기준)',
+        source: '기상청 기준',
+        updated: ''
+      };
+
+      function wmoToKo(code) {
+        if (code === 0) return '맑음';
+        if (code <= 2) return '구름조금';
+        if (code === 3) return '흐림';
+        if (code === 45 || code === 48) return '안개';
+        if (code >= 51 && code <= 67) return '비';
+        if (code >= 71 && code <= 77) return '눈';
+        if (code >= 80 && code <= 82) return '소나기';
+        if (code >= 95) return '뇌우·호우';
+        return '흐림';
+      }
+
+      function renderWx() {
+        var card = document.getElementById('wxCard');
+        if (state.mode === 'demo') {
+          card.classList.add('demo-wx');
+          document.getElementById('wxTemp').textContent = '310.5mm';
+          document.getElementById('wxDesc').textContent = '극한호우 (고운 실측)';
+          document.getElementById('wxMetrics').textContent = '시간당 40~80mm · 대청댐 방류 1,800t/초';
+          document.getElementById('wxWarnTxt').textContent = '특보: 세종 호우경보 · 햇무리교 홍수주의보 (23.7.15 시연)';
+          document.getElementById('wxSourceTag').textContent = '(23.7.15 05시 오송급 시연)';
+          document.getElementById('wxTimeTxt').textContent = '23.07.15 05:00';
+          return;
+        }
+        card.classList.remove('demo-wx');
+        document.getElementById('wxTemp').textContent = liveWx.temp.toFixed(1) + '℃';
+        document.getElementById('wxDesc').textContent = liveWx.desc;
+        document.getElementById('wxMetrics').textContent =
+          '강수 ' + liveWx.rain.toFixed(1) + 'mm · 바람 ' + liveWx.wind.toFixed(1) + 'm/s · 습도 ' + Math.round(liveWx.hum) + '%';
+        document.getElementById('wxWarnTxt').textContent = '특보: ' + liveWx.warn;
+        document.getElementById('wxSourceTag').textContent = '(' + liveWx.source + ')';
+        document.getElementById('wxTimeTxt').textContent = '기준 ' + (liveWx.updated || hhmm());
+      }
+
+      function fetchLiveWeather(showToast) {
+        if (typeof fetch !== 'function') { renderWx(); return; }
+        var api = 'https://api.open-meteo.com/v1/forecast?latitude=36.48&longitude=127.289&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&wind_speed_unit=ms&timezone=Asia%2FSeoul';
+        try {
+          fetch(api)
+            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(function (d) {
+              if (d && d.current) {
+                var c = d.current;
+                liveWx.temp = typeof c.temperature_2m === 'number' ? c.temperature_2m : liveWx.temp;
+                liveWx.rain = typeof c.precipitation === 'number' ? c.precipitation : 0;
+                liveWx.wind = typeof c.wind_speed_10m === 'number' ? c.wind_speed_10m : liveWx.wind;
+                liveWx.hum = typeof c.relative_humidity_2m === 'number' ? c.relative_humidity_2m : liveWx.hum;
+                liveWx.desc = wmoToKo(c.weather_code);
+                liveWx.warn = liveWx.rain >= 30 ? '시간당 강수 주의 (기상청 특보 확인)' : '세종시 실시간 관측 연동 (특보는 기상청 버튼 확인)';
+                liveWx.source = '실시간 연동';
+                liveWx.updated = hhmm();
+                renderWx();
+                if (showToast) toast('세종시 실시간 기상정보를 갱신했습니다.');
+              }
+            })
+            .catch(function () {
+              liveWx.updated = hhmm();
+              renderWx();
+              if (showToast) toast('오프라인/제한 환경 — 기상청 기준값 표시 중');
+            });
+        } catch (e) {
+          renderWx();
+        }
+      }
+
+      /* ==================== RENDER ==================== */
+      function render() {
+        var effectiveStage = state.mode === 'demo' ? 'critical' : (liveWx.rain >= 30 ? 'warning' : (liveWx.rain >= 10 ? 'advisory' : state.stage));
+        var st = STAGES[effectiveStage] || STAGES.normal;
+        var dot = document.getElementById('statusDot');
+        dot.className = 'pulse-dot' + (st.dot !== 'red' ? ' ' + st.dot : '');
+        var modeTag = state.mode === 'demo' ? '시연(23.7.15 오송급)' : '실전(현재날씨)';
+        document.getElementById('topMeta').textContent = modeTag + ' · ' + st.label + ' · ' + roleLabel() + (syncMeta.synced ? ' · ☁️' + syncMeta.updatedAt : '');
+
+        document.querySelectorAll('.mode-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-mode') === state.mode);
+        });
+
+        var lockBtn = document.getElementById('btnLock');
+        if (isCounter()) {
+          lockBtn.textContent = '🔓 대테러계';
+          lockBtn.className = 'icon-btn admin-on';
+        } else if (isStation()) {
+          lockBtn.textContent = '🔓 ' + stationJur();
+          lockBtn.className = 'icon-btn station-on';
+        } else {
+          lockBtn.textContent = '🔒 권한 로그인';
+          lockBtn.className = 'icon-btn';
+        }
+
+        document.getElementById('dockCounter').classList.toggle('hidden', !isCounter());
+        document.getElementById('dockStation').classList.toggle('hidden', !isStation());
+        document.getElementById('appRoot').classList.toggle('has-dock', isCounter() || isStation());
+
+        document.querySelectorAll('.mode-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.mode = b.getAttribute('data-mode');
+          save();
+          render();
+          toast(state.mode === 'demo' ? '23.7.15 오송급 극한호우 시연 모드로 전환' : '실전(현재 세종시 날씨) 모드로 전환');
+        });
+      });
+
+      document.querySelectorAll('.seg-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-jur') === state.jur);
+        });
+        document.querySelectorAll('.fpill').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-flt') === state.filter);
+        });
+        document.querySelectorAll('.stg-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-stg') === state.stage);
+        });
+
+        /* Block 1: Rain TOP 9 (3x3, sorted descending by rainfall) */
+        var isDemo = state.mode === 'demo';
+        document.getElementById('rainTotalBadge').textContent = isDemo
+          ? '23.7.15 누적(고운 실측·타구역 시연치)'
+          : (liveWx.rain > 0 ? ('실시간 ' + liveWx.rain.toFixed(1) + 'mm/h') : '현재 강수 없음 (0.0mm)');
+
+        var pool = state.rainPool.filter(function (a) { return state.jur === 'all' || a.jur === state.jur; });
+        pool.sort(function (a, b) { return b.base - a.base; });
+        var top9 = pool.slice(0, 9);
+
+        document.getElementById('rainTop9').innerHTML = top9.map(function (a, idx) {
+          var mm = isDemo ? a.base : Math.round(liveWx.rain * 10) / 10;
+          var fc = isDemo ? a.fc : 0;
+          var pct = isDemo ? Math.min(100, Math.round((mm / 320) * 100)) : Math.min(100, Math.round((mm / 50) * 100));
+          var hot = isDemo ? (mm >= 220) : (mm >= 30);
+          var fillCls = hot ? 'hot' : (mm >= (isDemo ? 150 : 10) ? 'mid' : '');
+          var fcLabel = isDemo ? (a.real23 ? '실측' : '+' + fc) : (mm > 0 ? '실시간' : '강수없음');
+          return '<button type="button" class="rain-card ' + (hot ? 'hot' : '') + '" data-cctv-area="' + esc(a.id) + '">' +
+            '<div class="rain-head">' +
+              '<span class="rain-rank">' + (idx + 1) + '</span>' +
+              '<span class="rain-area">' + esc(a.name) + '</span>' +
+            '</div>' +
+            '<div class="rain-val-row">' +
+              '<div class="rain-val">' + mm + '<span>mm</span></div>' +
+              '<div class="rain-fc" style="' + (isDemo ? '' : 'color:#94a3b8;') + '">' + fcLabel + '</div>' +
+            '</div>' +
+            '<div class="rain-bar"><div class="rain-fill ' + fillCls + '" style="width:' + pct + '%;"></div></div>' +
+            '<div class="cctv-chip">📹 CCTV (' + a.cams.length + ')</div>' +
+          '</button>';
+        }).join('');
+
+        /* Block 2: Sites */
+        var jurSites = sortByJur(activeSites().filter(function (s) { return state.jur === 'all' || s.jur === state.jur; }));
+        var totalDep = jurSites.reduce(function (acc, s) { return acc + siteTotal(s); }, 0);
+        document.getElementById('deployTotalBadge').textContent = '총 배치 ' + totalDep + '명';
+
+        var shown = jurSites.filter(function (s) {
+          if (state.filter === 'urgent') return s.urgent || s.type === 'collapse' || s.type === 'flood';
+          if (state.filter === 'road') return s.type === 'road';
+          return true;
+        });
+
+        if (shown.length === 0) {
+          document.getElementById('siteList').innerHTML = '<div class="site-card" style="text-align:center;color:#94a3b8;font-size:13px;padding:18px 14px;">' + (state.mode === 'live' ? '🟢 현재 평시 — 등록된 위험·통제 지점이 없습니다.<br/><span style="font-size:11.5px;opacity:0.8;">상단 [🎬 시연 (23.7.15 오송급)]을 누르면 비상 시연 화면을 볼 수 있습니다.</span>' : '해당 지점이 없습니다.') + '</div>';
+        } else {
+          document.getElementById('siteList').innerHTML = shown.map(function (s) {
+            var isRed = s.urgent || s.type === 'collapse' || s.type === 'flood';
+            var cardSig = isRed ? 'sig-red' : (s.type === 'road' ? 'sig-amber' : 'sig-blue');
+            var tagCls = isRed ? 'red' : 'amber';
+            var tagTxt = s.type === 'collapse' ? '붕괴·토사' : (s.type === 'flood' ? '범람·침수' : '도로통제');
+            var total = siteTotal(s);
+            var unitStr = formatUnits(s);
+
+            var controlsHtml = '';
+            if (isCounter()) {
+              controlsHtml = '<div class="admin-row">' +
+                '<button type="button" class="act-btn add" data-edit-units="' + esc(s.id) + '">👮 경력편집</button>' +
+                '<button type="button" class="act-btn ' + (s.urgent ? 'done' : '') + '" data-resolve="' + esc(s.id) + '">' + (s.urgent ? '✅ 건의반영 완료' : '긴급 표시') + '</button>' +
+              '</div>';
+            } else if (isStation() && s.jur === stationJur()) {
+              controlsHtml = '<div class="admin-row">' +
+                '<button type="button" class="act-btn warn" data-sug-site="' + esc(s.id) + '">📢 경력 추가 건의 작성</button>' +
+              '</div>';
+            }
+
+            return '<article class="site-card ' + cardSig + '">' +
+              '<div class="site-top">' +
+                '<div class="site-title-wrap">' +
+                  '<span class="jur-badge">' + esc(s.jur) + '</span>' +
+                  '<div class="site-name">' + esc(s.name) + '</div>' +
+                '</div>' +
+                '<span class="sig-tag ' + tagCls + '">' + tagTxt + '</span>' +
+              '</div>' +
+              '<div class="deploy-box">' +
+                '<div class="deploy-line"><strong>배치경력 ' + total + '명</strong> : ' + esc(unitStr) + '</div>' +
+              '</div>' +
+              '<div class="voice-line ' + (s.urgent ? 'urgent' : 'calm') + '">' +
+                (s.urgent ? '📢 ' : '🔵 ') + esc(s.voice) +
+                (s.voiceBy ? '<span class="voice-meta">— ' + esc(s.voiceBy) + '</span>' : '') +
+              '</div>' +
+              controlsHtml +
+            '</article>';
+          }).join('');
+        }
+
+        /* Pending Agency Requests Badge */
+        var pend = state.reqs.filter(function (r) { return !r.done && (state.jur === 'all' || r.jur === state.jur); }).length;
+        document.getElementById('reqCntBadge').textContent = pend;
+
+        renderWx();
+        renderReqs();
+        renderFocus();
+      }
+
+      /* ==================== CCTV MODAL ==================== */
+      function openCctvModal(areaId) {
+        var area = state.rainPool.find(function (a) { return a.id === areaId; });
+        if (!area) return;
+        activeCctvAreaId = areaId;
+        var st = STAGES[state.stage] || STAGES.warning;
+        var mm = Math.round(area.base * st.scale);
+        var fc = Math.round(area.fc * (st.fc / 55));
+
+        document.getElementById('cctvTitle').textContent = '📹 ' + area.name + ' 인근 실시간 CCTV';
+        document.getElementById('cctvAreaMeta').textContent = area.jur + ' 관할 · 누적 ' + mm + 'mm · 향후 2h 예보 +' + fc + 'mm';
+
+        document.getElementById('cctvCamList').innerHTML = area.cams.map(function (c, i) {
+          return '<div class="cctv-cam-card">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">' +
+              '<strong style="font-size:14px;">' + (i + 1) + '. ' + esc(c.name) + '</strong>' +
+              '<span class="cctv-live-badge">● 실시간 연동</span>' +
+            '</div>' +
+            '<div style="font-size:12px;color:#94a3b8;margin-bottom:8px;">위치: ' + esc(c.addr) + '</div>' +
+            '<div class="cctv-links">' +
+              '<a href="' + esc(c.url || PORTAL_SEJONG_CCTV) + '" target="_blank" rel="noopener noreferrer" class="cctv-link-btn primary">🎥 실시간 영상 열기</a>' +
+              '<a href="' + PORTAL_UTIC_CCTV + '" target="_blank" rel="noopener noreferrer" class="cctv-link-btn">🚔 경찰청 UTIC</a>' +
+            '</div>' +
+          '</div>';
+        }).join('') +
+        '<div style="display:flex;gap:6px;margin-top:4px;">' +
+          '<a href="' + PORTAL_SEJONG_CCTV + '" target="_blank" rel="noopener noreferrer" class="cctv-link-btn" style="flex:1;">🗺️ 세종 교통 CCTV 전체</a>' +
+          '<a href="' + PORTAL_SEJONGN + '" target="_blank" rel="noopener noreferrer" class="cctv-link-btn" style="flex:1;">📱 세종엔 교통관제</a>' +
+        '</div>';
+
+        document.getElementById('cctvAdminAdd').classList.toggle('hidden', !isCounter());
+        document.getElementById('newCctvName').value = '';
+        document.getElementById('newCctvUrl').value = '';
+        openSheet('cctvSheet');
+      }
+
+      /* ==================== UNIT DEPLOYMENT MODAL (대테러계) ==================== */
+      function openUnitModal(siteId) {
+        var site = activeSites().find(function (s) { return s.id === siteId; });
+        if (!site) return;
+        activeUnitSiteId = siteId;
+        draftUnits = clone(site.units || []);
+        document.getElementById('unitSiteLabel').textContent = site.jur + ' · ' + site.name;
+        renderUnitDraft();
+        openSheet('unitSheet');
+      }
+
+      function renderUnitDraft() {
+        var total = draftUnits.reduce(function (acc, u) { return acc + (parseInt(u.count, 10) || 0); }, 0);
+        var header = '<div style="font-size:12.5px;font-weight:800;color:#cbd5e1;margin-bottom:8px;">현재 합계: <strong style="color:#60a5fa;">' + total + '명</strong></div>';
+        if (draftUnits.length === 0) {
+          document.getElementById('unitListWrap').innerHTML = header + '<div style="font-size:12px;color:#94a3b8;padding:8px 0;">배치 부대가 없습니다. 아래에서 추가하세요.</div>';
+          return;
+        }
+        document.getElementById('unitListWrap').innerHTML = header + draftUnits.map(function (u, idx) {
+          return '<div class="unit-edit-row">' +
+            '<span style="font-size:13.5px;font-weight:800;">' + esc(u.name) + '</span>' +
+            '<div class="unit-qty-ctrl">' +
+              '<button type="button" class="mini-btn" data-u-idx="' + idx + '" data-u-delta="-1">-</button>' +
+              '<strong style="min-width:34px;text-align:center;font-size:13.5px;">' + u.count + '명</strong>' +
+              '<button type="button" class="mini-btn" data-u-idx="' + idx + '" data-u-delta="1">+</button>' +
+              '<button type="button" class="mini-btn del" data-u-del="' + idx + '">삭제</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      /* ==================== STATION SUGGEST MODAL (서 경비작전계 재난담당) ==================== */
+      function openSuggestModal(preselectSiteId) {
+        var myJur = stationJur();
+        var mySites = activeSites().filter(function (s) { return s.jur === myJur; });
+        var sel = document.getElementById('sugSiteSel');
+        sel.innerHTML = mySites.map(function (s) {
+          return '<option value="' + esc(s.id) + '">' + esc(s.name) + ' (현재 ' + siteTotal(s) + '명)</option>';
+        }).join('');
+        if (preselectSiteId) sel.value = preselectSiteId;
+        document.getElementById('sugCount').value = '4';
+        document.getElementById('sugReason').value = '';
+        document.getElementById('sugGhRepo').value = ghCfg.repo || detectGhRepoFromHost();
+        document.getElementById('sugGhToken').value = ghCfg.token || '';
+        openSheet('suggestSheet');
+      }
+
+      function renderReqs() {
+        var list = state.reqs.filter(function (r) { return state.jur === 'all' || r.jur === state.jur; });
+        document.getElementById('reqListWrap').innerHTML = list.map(function (r) {
+          var cnt = r.units.reduce(function (a, u) { return a + u.count; }, 0);
+          var uText = r.units.map(function (u) { return u.name + '(' + u.count + '명)'; }).join(', ');
+          return '<div class="sheet-card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+              '<strong style="font-size:14px;">' + esc(r.title) + '</strong>' +
+              '<span class="sig-tag ' + (r.agency === '소방' ? 'red' : 'amber') + '">' + r.agency + '</span>' +
+            '</div>' +
+            '<div style="font-size:12px;color:#94a3b8;margin-bottom:9px;">' + r.jur + ' · 예정 배치: ' + esc(uText) + '</div>' +
+            (r.done
+              ? '<div style="font-size:12.5px;font-weight:800;color:#34d399;">✅ 투입 승인 · 현황판 반영됨</div>'
+              : '<button type="button" class="dock-btn primary" style="width:100%;padding:9px;" data-approve="' + r.id + '">경력 ' + cnt + '명 투입 승인</button>') +
+          '</div>';
+        }).join('');
+      }
+
+      function renderFocus() {
+        document.getElementById('focusWrap').innerHTML = state.focus.map(function (f) {
+          return '<div class="memo-item ' + (f.done ? 'done' : '') + '" data-focus="' + f.id + '">' +
+            '<span>' + esc(f.text) + '</span>' +
+            '<span>' + (f.done ? '✅' : '○') + '</span>' +
+          '</div>';
+        }).join('');
+      }
+
+      function buildKakao() {
+        var st = STAGES[state.stage] || STAGES.warning;
+        var jurLbl = state.jur === 'all' ? '세종청 전체' : state.jur;
+        var jurSites = sortByJur(activeSites().filter(function (s) { return state.jur === 'all' || s.jur === state.jur; }));
+        var sumDep = jurSites.reduce(function (a, s) { return a + siteTotal(s); }, 0);
+        var urgents = jurSites.filter(function (s) { return s.urgent; });
+
+        var lines = [
+          '[세종경찰 재난상황 요약]',
+          hhmm() + ' 기준 | ' + jurLbl + ' | ' + st.label + ' (향후 2h +' + st.fc + 'mm)',
+          '',
+          '■ 현재 기상 (세종시): ' + liveWx.desc + ' ' + liveWx.temp.toFixed(1) + '℃ · 강수 ' + liveWx.rain.toFixed(1) + 'mm · 바람 ' + liveWx.wind.toFixed(1) + 'm/s',
+          '',
+          '■ 현장 위험·통제 및 배치경력 (' + jurSites.length + '곳 · 총 ' + sumDep + '명 · 남부서→북부서순)',
+          jurSites.map(function (s) {
+            return ' - [' + s.jur + '] ' + s.name + '\n   배치경력 ' + siteTotal(s) + '명 : ' + formatUnits(s) + (s.urgent ? ' [증원건의]' : '');
+          }).join('\n')
+        ];
+        if (urgents.length) {
+          lines.push('', '■ 관할서 경비작전계(재난담당) 증원 건의 (' + urgents.length + '곳)');
+          urgents.forEach(function (u) {
+            lines.push(' - ' + u.name + ': ' + u.voice + (u.voiceBy ? ' (' + u.voiceBy + ')' : ''));
+          });
+        }
+        return lines.join('\n');
+      }
+
+      function updateRoleHint() {
+        var el = document.getElementById('roleHint');
+        if (selectedLoginRole === 'counter') {
+          el.textContent = '대테러계 실무자 전용: 상황판 현황 작성·부대별 경력 편성·시청/소방 승인·카톡보고 (초기 비번 1120)';
+        } else {
+          var jName = selectedLoginRole === 'station_nambu' ? '남부서' : '북부서';
+          el.textContent = jName + ' 경비작전계 재난담당 전용: 현장 상황을 총괄 판단하여 경력 추가 건의만 등록 가능 (초기 비번 2220)';
+        }
+      }
+
+      function parseUnitsInput(str) {
+        var result = [];
+        String(str || '').split(',').forEach(function (part) {
+          var t = part.trim();
+          if (!t) return;
+          var m = t.match(/^(.+?)\s*\(?(\d+)\s*명?\)?$/);
+          if (m) {
+            result.push({ name: m[1].trim(), count: Math.max(1, parseInt(m[2], 10)) });
+          } else {
+            result.push({ name: t, count: 2 });
+          }
+        });
+        return result.length ? result : [{ name: '관할지구대', count: 2 }];
+      }
+
+      /* ==================== EVENTS ==================== */
+      document.querySelectorAll('.seg-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.jur = b.getAttribute('data-jur');
+          render();
+        });
+      });
+
+      document.getElementById('filterPills').addEventListener('click', function (e) {
+        var b = e.target.closest('.fpill');
+        if (!b) return;
+        state.filter = b.getAttribute('data-flt');
+        render();
+      });
+
+      /* Rain TOP 9 CCTV click */
+      document.getElementById('rainTop9').addEventListener('click', function (e) {
+        var card = e.target.closest('[data-cctv-area]');
+        if (!card) return;
+        openCctvModal(card.getAttribute('data-cctv-area'));
+      });
+
+      document.getElementById('btnAddCctv').addEventListener('click', function () {
+        if (!isCounter() || !activeCctvAreaId) return;
+        var name = document.getElementById('newCctvName').value.trim();
+        var url = document.getElementById('newCctvUrl').value.trim();
+        if (!name) { toast('CCTV 지점명을 입력해 주세요.'); return; }
+        var area = state.rainPool.find(function (a) { return a.id === activeCctvAreaId; });
+        if (!area) return;
+        area.cams.push({ name: name, addr: area.name + ' 대테러계 등록 지점', url: url || PORTAL_SEJONG_CCTV });
+        save();
+        render();
+        openCctvModal(activeCctvAreaId);
+        toast('CCTV 지점이 추가되었습니다.');
+      });
+
+      /* Lock / Role Login */
+      document.getElementById('btnLock').addEventListener('click', function () {
+        if (state.role !== 'viewer') {
+          state.role = 'viewer';
+          render();
+          toast('현황 열람 모드로 잠갔습니다.');
+        } else {
+          document.getElementById('pinInput').value = '';
+          document.getElementById('pinErr').classList.add('hidden');
+          updateRoleHint();
+          openSheet('pinSheet');
+          setTimeout(function () { document.getElementById('pinInput').focus(); }, 60);
+        }
+      });
+
+      document.getElementById('roleTabs').addEventListener('click', function (e) {
+        var b = e.target.closest('.role-tab');
+        if (!b) return;
+        selectedLoginRole = b.getAttribute('data-role');
+        document.querySelectorAll('.role-tab').forEach(function (t) {
+          t.classList.toggle('active', t.getAttribute('data-role') === selectedLoginRole);
+        });
+        document.getElementById('pinErr').classList.add('hidden');
+        updateRoleHint();
+      });
+
+      function checkPin() {
+        var v = document.getElementById('pinInput').value.trim();
+        var targetHash = selectedLoginRole === 'counter' ? state.counterPinHash : state.stationPinHash;
+        if (hashPin(v) === targetHash) {
+          state.role = selectedLoginRole;
+          if (state.role === 'station_nambu') state.jur = '남부서';
+          if (state.role === 'station_bukbu') state.jur = '북부서';
+          closeSheet('pinSheet');
+          render();
+          toast(roleLabel() + ' 활성화');
+        } else {
+          document.getElementById('pinErr').classList.remove('hidden');
+        }
+      }
+      document.getElementById('btnPinOk').addEventListener('click', checkPin);
+      document.getElementById('pinInput').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') checkPin();
+      });
+
+      /* Site Card Controls */
+      document.getElementById('siteList').addEventListener('click', function (e) {
+        var editB = e.target.closest('[data-edit-units]');
+        if (editB && isCounter()) {
+          openUnitModal(editB.getAttribute('data-edit-units'));
+          return;
+        }
+        var resB = e.target.closest('[data-resolve]');
+        if (resB && isCounter()) {
+          var item = activeSites().find(function (x) { return x.id === resB.getAttribute('data-resolve'); });
+          if (item) {
+            item.urgent = !item.urgent;
+            if (!item.urgent) {
+              item.voice = '증원 반영 완료 · 현 경력 유지';
+              item.voiceBy = '대테러계 상황실 반영';
+            } else {
+              item.voice = '추가 경력 검토 필요';
+              item.voiceBy = '대테러계 상황실 지정';
+            }
+            save();
+            render();
+          }
+          return;
+        }
+        var sugB = e.target.closest('[data-sug-site]');
+        if (sugB && isStation()) {
+          openSuggestModal(sugB.getAttribute('data-sug-site'));
+        }
+      });
+
+      /* Unit Editor Events */
+      document.getElementById('unitListWrap').addEventListener('click', function (e) {
+        var deltaB = e.target.closest('[data-u-delta]');
+        if (deltaB) {
+          var idx = parseInt(deltaB.getAttribute('data-u-idx'), 10);
+          var d = parseInt(deltaB.getAttribute('data-u-delta'), 10);
+          if (draftUnits[idx]) {
+            draftUnits[idx].count = Math.max(0, draftUnits[idx].count + d);
+            if (draftUnits[idx].count === 0) draftUnits.splice(idx, 1);
+            renderUnitDraft();
+          }
+          return;
+        }
+        var delB = e.target.closest('[data-u-del]');
+        if (delB) {
+          var di = parseInt(delB.getAttribute('data-u-del'), 10);
+          draftUnits.splice(di, 1);
+          renderUnitDraft();
+        }
+      });
+
+      document.getElementById('btnAddUnit').addEventListener('click', function () {
+        var nm = document.getElementById('newUnitName').value.trim();
+        var cnt = parseInt(document.getElementById('newUnitCnt').value, 10) || 1;
+        if (!nm) { toast('부대명을 입력해 주세요.'); return; }
+        var ex = draftUnits.find(function (u) { return u.name === nm; });
+        if (ex) { ex.count += Math.max(1, cnt); }
+        else { draftUnits.push({ name: nm, count: Math.max(1, cnt) }); }
+        document.getElementById('newUnitName').value = '';
+        renderUnitDraft();
+      });
+
+      document.getElementById('btnSaveUnits').addEventListener('click', function () {
+        var site = activeSites().find(function (s) { return s.id === activeUnitSiteId; });
+        if (!site) return;
+        site.units = clone(draftUnits);
+        save();
+        render();
+        closeSheet('unitSheet');
+        toast(site.name + ' · 배치경력 ' + siteTotal(site) + '명 반영');
+      });
+
+      /* Station Suggest Events */
+      document.getElementById('btnOpenStationSuggest').addEventListener('click', function () {
+        if (isStation()) openSuggestModal(null);
+      });
+      document.getElementById('btnStationLogout').addEventListener('click', function () {
+        state.role = 'viewer';
+        render();
+        toast('현황 열람 모드로 잠갔습니다.');
+      });
+      document.getElementById('btnSubmitSuggest').addEventListener('click', function () {
+        if (!isStation()) return;
+        var sid = document.getElementById('sugSiteSel').value;
+        var cnt = parseInt(document.getElementById('sugCount').value, 10) || 2;
+        var reason = document.getElementById('sugReason').value.trim();
+        var site = activeSites().find(function (s) { return s.id === sid; });
+        if (!site) return;
+        site.urgent = true;
+        site.voice = (reason ? reason : '현장 상황 악화') + ' (' + cnt + '명 증원 건의)';
+        site.voiceBy = stationJur() + ' 경비작전계(재난담당) 총괄 건의 · ' + hhmm();
+        save();
+        render();
+        closeSheet('suggestSheet');
+        toast(stationJur() + ' 증원 건의가 상황판에 등록되었습니다.');
+      });
+
+      /* Counter-Terrorism Dock & Settings Events */
+      document.getElementById('btnOpenReq').addEventListener('click', function () {
+        renderReqs();
+        openSheet('reqSheet');
+      });
+
+      document.getElementById('reqListWrap').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-approve]');
+        if (!b || !isCounter()) return;
+        var r = state.reqs.find(function (x) { return x.id === b.getAttribute('data-approve'); });
+        if (!r || r.done) return;
+        r.done = true;
+        activeSites().unshift({
+          id: 's_' + Date.now(),
+          type: r.agency === '소방' ? 'flood' : 'collapse',
+          jur: r.jur,
+          name: r.title,
+          units: clone(r.units),
+          urgent: false,
+          voice: '대테러계 승인 · 1차 경력 투입 완료',
+          voiceBy: '대테러계 상황실 반영'
+        });
+        save();
+        render();
+        toast('투입 승인 완료 — 현황판에 반영됨');
+      });
+
+      document.getElementById('btnOpenKakao').addEventListener('click', function () {
+        document.getElementById('kakaoText').value = buildKakao();
+        openSheet('kakaoSheet');
+      });
+      document.getElementById('btnCopyKakao').addEventListener('click', function () {
+        copyStr(document.getElementById('kakaoText').value, '카톡 보고서가 복사되었습니다.');
+      });
+
+      document.getElementById('btnOpenSettings').addEventListener('click', function () {
+        renderFocus();
+        document.getElementById('ghRepoInput').value = ghCfg.repo || detectGhRepoFromHost();
+        document.getElementById('ghBranchInput').value = ghCfg.branch || 'main';
+        document.getElementById('ghTokenInput').value = ghCfg.token || '';
+        updateGhStatusUi();
+        openSheet('settingsSheet');
+      });
+
+      document.getElementById('btnSaveGh').addEventListener('click', function () {
+        var rp = document.getElementById('ghRepoInput').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
+        var br = document.getElementById('ghBranchInput').value.trim() || 'main';
+        var tk = document.getElementById('ghTokenInput').value.trim();
+        if (!rp || rp.indexOf('/') === -1) { toast('저장소를 아이디/저장소 형식으로 입력해 주세요.'); return; }
+        if (!tk) { toast('GitHub 토큰을 입력해 주세요.'); return; }
+        ghCfg.repo = rp;
+        ghCfg.branch = br;
+        ghCfg.token = tk;
+        saveGhCfg();
+        updateGhStatusUi();
+        pushToGitHub('☁️ GitHub 연결 완료 · 현재 현황을 전체 게시했습니다.');
+      });
+
+      document.getElementById('btnClearGh').addEventListener('click', function () {
+        ghCfg.token = '';
+        saveGhCfg();
+        document.getElementById('ghTokenInput').value = '';
+        updateGhStatusUi();
+        toast('GitHub 게시 토큰을 해제했습니다.');
+      });
+
+      document.getElementById('btnSaveSugGh').addEventListener('click', function () {
+        var rp = document.getElementById('sugGhRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '');
+        var tk = document.getElementById('sugGhToken').value.trim();
+        if (!rp || !tk) { toast('저장소와 토큰을 모두 입력해 주세요.'); return; }
+        ghCfg.repo = rp;
+        ghCfg.token = tk;
+        saveGhCfg();
+        toast('실시간 전송용 토큰이 저장되었습니다.');
+      });
+
+      document.getElementById('btnSyncNow').addEventListener('click', function () {
+        pullFromGitHub(true);
+        fetchLiveWeather(false);
+      });
+
+      document.getElementById('stageGrid').addEventListener('click', function (e) {
+        var b = e.target.closest('.stg-btn');
+        if (!b || !isCounter()) return;
+        state.stage = b.getAttribute('data-stg');
+        save();
+        render();
+        toast(STAGES[state.stage].label + ' 단계 적용');
+      });
+
+      document.getElementById('btnAddSite').addEventListener('click', function () {
+        if (!isCounter()) return;
+        var jur = document.getElementById('newSiteJur').value;
+        var type = document.getElementById('newSiteType').value;
+        var name = document.getElementById('newSiteName').value.trim();
+        var unitsStr = document.getElementById('newSiteUnits').value.trim();
+        if (!name) { toast('지점명을 입력해 주세요.'); return; }
+        activeSites().unshift({
+          id: 's_' + Date.now(),
+          type: type,
+          jur: jur,
+          name: name,
+          units: parseUnitsInput(unitsStr),
+          urgent: type !== 'road',
+          voice: '대테러계 상황실 신규 등록 · 초기 경력 배치',
+          voiceBy: '대테러계 상황실 · ' + hhmm()
+        });
+        document.getElementById('newSiteName').value = '';
+        document.getElementById('newSiteUnits').value = '';
+        save();
+        render();
+        closeSheet('settingsSheet');
+        toast(name + ' 지점이 등록되었습니다.');
+      });
+
+      document.getElementById('focusWrap').addEventListener('click', function (e) {
+        var el = e.target.closest('[data-focus]');
+        if (!el || !isCounter()) return;
+        var f = state.focus.find(function (x) { return x.id === el.getAttribute('data-focus'); });
+        if (f) { f.done = !f.done; save(); renderFocus(); }
+      });
+
+      document.getElementById('btnSavePin').addEventListener('click', function () {
+        if (!isCounter()) return;
+        var target = document.getElementById('pinTargetRole').value;
+        var np = document.getElementById('newPinInput').value.trim();
+        if (np.length < 4) { toast('4자리 이상 입력해 주세요.'); return; }
+        if (target === 'counter') state.counterPinHash = hashPin(np);
+        else state.stationPinHash = hashPin(np);
+        document.getElementById('newPinInput').value = '';
+        save();
+        toast((target === 'counter' ? '대테러계' : '서 재난담당') + ' 비밀번호가 변경되었습니다.');
+      });
+
+      document.getElementById('btnExport').addEventListener('click', function () {
+        var payload = { stage: state.stage, rainPool: state.rainPool, sites: state.sites, reqs: state.reqs, focus: state.focus };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        var u = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = u; a.download = 'sejong_on_sync.json';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(u);
+        toast('JSON 파일 저장 완료');
+      });
+
+      document.getElementById('importInput').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var r = new FileReader();
+        r.onload = function (ev) {
+          try {
+            var d = JSON.parse(ev.target.result);
+            if (d.stage && STAGES[d.stage]) state.stage = d.stage;
+            if (Array.isArray(d.rainPool)) state.rainPool = d.rainPool;
+            if (Array.isArray(d.sites)) state.sites = d.sites;
+            if (Array.isArray(d.reqs)) state.reqs = d.reqs;
+            if (Array.isArray(d.focus)) state.focus = d.focus;
+            save(); render(); closeSheet('settingsSheet');
+            toast('데이터를 불러왔습니다.');
+          } catch (err) { toast('JSON 형식을 확인해 주세요.'); }
+        };
+        r.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnReset').addEventListener('click', function () {
+        state.stage = 'warning';
+        state.rainPool = clone(DEFAULT_RAIN_POOL);
+        state.sites = clone(DEFAULT_SITES);
+        state.reqs = clone(DEFAULT_REQS);
+        state.focus = clone(DEFAULT_FOCUS);
+        save(); render(); closeSheet('settingsSheet');
+        toast('초기 시범 데이터로 복원했습니다.');
+      });
+
+      document.getElementById('btnLogout').addEventListener('click', function () {
+        state.role = 'viewer';
+        closeSheet('settingsSheet');
+        render();
+        toast('현황 열람 모드로 잠갔습니다.');
+      });
+
+      document.querySelectorAll('[data-close]').forEach(function (b) {
+        b.addEventListener('click', function () { closeSheet(b.getAttribute('data-close')); });
+      });
+      document.querySelectorAll('.sheet-bg').forEach(function (bg) {
+        bg.addEventListener('click', function (e) { if (e.target === bg) bg.classList.add('hidden'); });
+      });
+
+      document.getElementById('btnRefreshWx').addEventListener('click', function () {
+        fetchLiveWeather(true);
+      });
+
+      loadGhCfg();
+      load();
+      render();
+      renderWx();
+      fetchLiveWeather(false);
+      pullFromGitHub(false);
+      setInterval(function () {
+        if (state.role === 'viewer') pullFromGitHub(false);
+      }, 15000);
+    })();
+  </script>
+</body>
+</html>
