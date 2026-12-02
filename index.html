@@ -594,6 +594,48 @@
       margin-top: 2px;
     }
 
+    .photo-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      align-self: flex-start;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      color: #6ee7b7;
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .photo-pill-btn:hover {
+      background: rgba(16, 185, 129, 0.24);
+    }
+    .photo-item {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .photo-item img {
+      display: block;
+      width: 100%;
+      max-height: 320px;
+      object-fit: cover;
+      background: #020617;
+    }
+    .photo-item-meta {
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
     .admin-row {
       display: flex;
       gap: 6px;
@@ -1005,8 +1047,9 @@
 
   <!-- FLOATING BOTTOM DOCK: 관할서 경비작전계 재난담당 전용 -->
   <div class="dock hidden" id="dockStation">
-    <button type="button" class="dock-btn amber" id="btnOpenStationSuggest">📢 경력 증원 건의 작성</button>
-    <button type="button" class="dock-btn" id="btnStationLogout">🔒 잠그기</button>
+    <button type="button" class="dock-btn amber" id="btnOpenStationSuggest">📢 증원 건의</button>
+    <button type="button" class="dock-btn primary" id="btnOpenStationPhoto">📷 현장사진 등록</button>
+    <button type="button" class="dock-btn" style="flex:0.6;" id="btnStationLogout">🔒 잠금</button>
   </div>
 
   <!-- ==================== MODALS ==================== -->
@@ -1101,6 +1144,32 @@
       </details>
 
       <button type="button" class="dock-btn amber" style="width:100%;" id="btnSubmitSuggest">대테러계에 증원 건의 등록</button>
+    </div>
+  </div>
+
+  <!-- Site Photo Viewer & Station Upload Modal (클릭 시 열람 · 관할서 재난담당 등록 일원화) -->
+  <div id="photoSheet" class="sheet-bg hidden" role="dialog" aria-modal="true" aria-labelledby="photoTitle">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="photoTitle">📷 현장 사진</h3>
+        <button type="button" class="x-btn" data-close="photoSheet">닫기</button>
+      </div>
+      <div id="photoSiteMeta" style="font-size:12px;color:#94a3b8;margin-bottom:10px;"></div>
+      <div id="photoListWrap"></div>
+
+      <div id="photoStationUpload" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+        <div class="block-label" style="margin-bottom:6px;">관할서 경비작전계(재난담당) 전용 · 현장사진 등록</div>
+        <div style="font-size:11.5px;color:#fcd34d;background:var(--amber-bg);border:1px solid var(--amber-bd);border-radius:10px;padding:8px 10px;margin-bottom:8px;line-height:1.45;">
+          ※ 차량 번호판·시민 얼굴 등 개인정보가 노출되지 않은 현장(도로·하천·적설) 사진만 등록하세요. (자동 압축 · 지점당 최대 3장)
+        </div>
+        <div id="photoSiteSelWrap" class="hidden">
+          <label for="photoSiteSel" style="display:block;font-size:12px;font-weight:800;color:#94a3b8;margin-bottom:4px;">등록 대상 지점 (관할서 소속)</label>
+          <select id="photoSiteSel" class="dark-input"></select>
+        </div>
+        <input type="file" id="photoFileInput" accept="image/*" class="dark-input" style="padding:8px;" />
+        <input type="text" id="photoCaptionInput" class="dark-input" placeholder="한 줄 설명 (예: 10:30 기준 세월교 수위 상승)" maxlength="60" />
+        <button type="button" class="dock-btn primary" style="width:100%;" id="btnUploadPhoto">📷 현장사진 올리기</button>
+      </div>
     </div>
   </div>
 
@@ -1575,6 +1644,7 @@
       var activeUnitSiteId = null;
       var draftUnits = [];
       var showAllRain = false;
+      var activePhotoSiteId = null;
 
       function load() {
         try {
@@ -2071,6 +2141,11 @@
             var total = siteTotal(s);
             var unitStr = formatUnits(s);
 
+            var photoCnt = Array.isArray(s.photos) ? s.photos.length : 0;
+            var photoBtnHtml = photoCnt > 0
+              ? '<button type="button" class="photo-pill-btn" data-open-photo="' + esc(s.id) + '">📷 현장사진 보기 (' + photoCnt + ')</button>'
+              : '';
+
             var controlsHtml = '';
             if (isCounter()) {
               controlsHtml = '<div class="admin-row">' +
@@ -2079,7 +2154,8 @@
               '</div>';
             } else if (isStation() && s.jur === stationJur()) {
               controlsHtml = '<div class="admin-row">' +
-                '<button type="button" class="act-btn warn" data-sug-site="' + esc(s.id) + '">📢 경력 추가 건의 작성</button>' +
+                '<button type="button" class="act-btn warn" data-sug-site="' + esc(s.id) + '">📢 증원 건의</button>' +
+                '<button type="button" class="act-btn add" data-open-photo="' + esc(s.id) + '">📷 사진 등록' + (photoCnt > 0 ? ' (' + photoCnt + ')' : '') + '</button>' +
               '</div>';
             }
 
@@ -2098,6 +2174,7 @@
                 (s.urgent ? '📢 ' : '🔵 ') + esc(s.voice) +
                 (s.voiceBy ? '<span class="voice-meta">— ' + esc(s.voiceBy) + '</span>' : '') +
               '</div>' +
+              photoBtnHtml +
               controlsHtml +
             '</article>';
           }).join('');
@@ -2197,6 +2274,97 @@
         openSheet('suggestSheet');
       }
 
+      /* ==================== SITE PHOTO MODAL & COMPRESSOR ==================== */
+      function compressImageFile(file, maxW, quality, cb) {
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            var w = img.width, h = img.height;
+            if (w > maxW) {
+              h = Math.round(h * (maxW / w));
+              w = maxW;
+            }
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            try {
+              var dataUrl = canvas.toDataURL('image/jpeg', quality);
+              cb(null, dataUrl);
+            } catch (err) {
+              cb(err);
+            }
+          };
+          img.onerror = function () { cb(new Error('이미지를 읽을 수 없습니다.')); };
+          img.src = ev.target.result;
+        };
+        reader.onerror = function () { cb(new Error('파일 읽기에 실패했습니다.')); };
+        reader.readAsDataURL(file);
+      }
+
+      function openPhotoModal(siteId, fromDock) {
+        var list = activeSites();
+        var site = siteId ? list.find(function (s) { return s.id === siteId; }) : null;
+        var selWrap = document.getElementById('photoSiteSelWrap');
+        var sel = document.getElementById('photoSiteSel');
+
+        if (fromDock && isStation()) {
+          var myJur = stationJur();
+          var mySites = list.filter(function (s) { return s.jur === myJur; });
+          if (mySites.length === 0) {
+            toast('현재 모드에 등록된 ' + myJur + ' 지점이 없습니다.');
+            return;
+          }
+          sel.innerHTML = mySites.map(function (s) {
+            var c = Array.isArray(s.photos) ? s.photos.length : 0;
+            return '<option value="' + esc(s.id) + '">' + esc(s.name) + ' (사진 ' + c + '장)</option>';
+          }).join('');
+          selWrap.classList.remove('hidden');
+          site = mySites[0];
+          sel.value = site.id;
+        } else {
+          selWrap.classList.add('hidden');
+        }
+
+        if (!site) return;
+        activePhotoSiteId = site.id;
+        renderPhotoModalContent(site);
+        document.getElementById('photoFileInput').value = '';
+        document.getElementById('photoCaptionInput').value = '';
+        openSheet('photoSheet');
+      }
+
+      function renderPhotoModalContent(site) {
+        var photos = Array.isArray(site.photos) ? site.photos : [];
+        document.getElementById('photoTitle').textContent = '📷 ' + site.name + ' 현장사진';
+        document.getElementById('photoSiteMeta').textContent = site.jur + ' 관할 · 등록 사진 ' + photos.length + '장 (최대 3장)';
+
+        var canUpload = isStation() && site.jur === stationJur();
+        var canDelete = isCounter() || canUpload;
+        document.getElementById('photoStationUpload').classList.toggle('hidden', !canUpload);
+
+        if (photos.length === 0) {
+          document.getElementById('photoListWrap').innerHTML =
+            '<div class="sheet-card" style="text-align:center;color:#94a3b8;font-size:12.5px;padding:18px 12px;">등록된 현장사진이 없습니다.' +
+            (canUpload ? '<br/>아래에서 현장사진을 선택해 바로 등록할 수 있습니다.' : '') + '</div>';
+        } else {
+          document.getElementById('photoListWrap').innerHTML = photos.map(function (p, idx) {
+            return '<div class="photo-item">' +
+              '<img src="' + esc(p.dataUrl) + '" alt="' + esc(p.caption || site.name) + '" loading="lazy" />' +
+              '<div class="photo-item-meta">' +
+                '<div>' +
+                  '<div style="font-weight:800;color:#f8fafc;">' + esc(p.caption || '현장 상황 사진') + '</div>' +
+                  '<div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">' + esc(p.by || '') + ' · ' + esc(p.at || '') + '</div>' +
+                '</div>' +
+                (canDelete ? '<button type="button" class="mini-btn del" data-del-photo="' + idx + '">삭제</button>' : '') +
+              '</div>' +
+            '</div>';
+          }).join('');
+        }
+      }
+
       function renderReqs() {
         var list = state.reqs.filter(function (r) { return state.jur === 'all' || r.jur === state.jur; });
         document.getElementById('reqListWrap').innerHTML = list.map(function (r) {
@@ -2268,7 +2436,7 @@
           el.textContent = '대테러계 실무자 전용: 상황판 현황 작성·부대별 경력 편성·시청/소방 승인·카톡보고 (초기 비번 1120)';
         } else {
           var jName = selectedLoginRole === 'station_nambu' ? '남부서' : '북부서';
-          el.textContent = jName + ' 경비작전계 재난담당 전용: 현장 상황을 총괄 판단하여 경력 추가 건의만 등록 가능 (초기 비번 2220)';
+          el.textContent = jName + ' 경비작전계 재난담당 전용: 경력 추가 건의 및 현장사진 등록 가능 (초기 비번 2220)';
         }
       }
 
@@ -2415,7 +2583,72 @@
         var sugB = e.target.closest('[data-sug-site]');
         if (sugB && isStation()) {
           openSuggestModal(sugB.getAttribute('data-sug-site'));
+          return;
         }
+        var phB = e.target.closest('[data-open-photo]');
+        if (phB) {
+          openPhotoModal(phB.getAttribute('data-open-photo'), false);
+        }
+      });
+
+      /* Photo Modal Events */
+      document.getElementById('btnOpenStationPhoto').addEventListener('click', function () {
+        if (isStation()) openPhotoModal(null, true);
+      });
+
+      document.getElementById('photoSiteSel').addEventListener('change', function () {
+        var sid = this.value;
+        var site = activeSites().find(function (s) { return s.id === sid; });
+        if (site) {
+          activePhotoSiteId = site.id;
+          renderPhotoModalContent(site);
+        }
+      });
+
+      document.getElementById('btnUploadPhoto').addEventListener('click', function () {
+        if (!isStation()) return;
+        var site = activeSites().find(function (s) { return s.id === activePhotoSiteId; });
+        if (!site || site.jur !== stationJur()) {
+          toast('본인 관할 지점에만 현장사진을 등록할 수 있습니다.');
+          return;
+        }
+        var fi = document.getElementById('photoFileInput');
+        var file = fi.files && fi.files[0];
+        if (!file) { toast('등록할 사진을 먼저 선택해 주세요.'); return; }
+        var caption = document.getElementById('photoCaptionInput').value.trim();
+
+        compressImageFile(file, 900, 0.65, function (err, dataUrl) {
+          if (err || !dataUrl) { toast('사진 압축에 실패했습니다. 다른 이미지를 선택해 주세요.'); return; }
+          if (!Array.isArray(site.photos)) site.photos = [];
+          site.photos.unshift({
+            dataUrl: dataUrl,
+            caption: caption || (site.name + ' 현장 사진'),
+            by: stationJur() + ' 경비작전계(재난담당)',
+            at: hhmm()
+          });
+          if (site.photos.length > 3) site.photos = site.photos.slice(0, 3);
+          fi.value = '';
+          document.getElementById('photoCaptionInput').value = '';
+          save();
+          render();
+          renderPhotoModalContent(site);
+          toast('📷 현장사진이 등록되었습니다.');
+        });
+      });
+
+      document.getElementById('photoListWrap').addEventListener('click', function (e) {
+        var db = e.target.closest('[data-del-photo]');
+        if (!db) return;
+        var site = activeSites().find(function (s) { return s.id === activePhotoSiteId; });
+        if (!site || !Array.isArray(site.photos)) return;
+        var canDelete = isCounter() || (isStation() && site.jur === stationJur());
+        if (!canDelete) return;
+        var idx = parseInt(db.getAttribute('data-del-photo'), 10);
+        site.photos.splice(idx, 1);
+        save();
+        render();
+        renderPhotoModalContent(site);
+        toast('현장사진을 삭제했습니다.');
       });
 
       /* Unit Editor Events */
