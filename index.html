@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="세종 재난 한눈" />
   <title>세종 재난 한눈 · 초심플 재난상황판</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1120'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23ef4444'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ffffff'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b1120'/%3E%3Ccircle cx='90' cy='90' r='44' fill='%23ef4444'/%3E%3Ccircle cx='90' cy='90' r='18' fill='%23ffffff'/%3E%3C/svg%3E" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22%EC%84%B8%EC%A2%85%EC%9E%AC%EB%82%9CON%22%2C%22short_name%22%3A%22%EC%84%B8%EC%A2%85%EC%9E%AC%EB%82%9CON%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b1120%22%2C%22theme_color%22%3A%22%230b1120%22%7D" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
   <style>
     :root {
       --bg: #0b1120;
@@ -137,11 +137,11 @@
       color: #fcd34d;
     }
 
-    /* ==================== MODE SWITCHER (실전 vs 23.7.15 시연) ==================== */
+    /* ==================== MODE SWITCHER (실전 / 호우 시연 / 폭설 시연) ==================== */
     .mode-bar {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
       background: #0f172a;
       padding: 4px;
       border-radius: 13px;
@@ -151,12 +151,13 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 900;
-      padding: 8px 6px;
+      padding: 8px 4px;
       border-radius: 9px;
       cursor: pointer;
       transition: all 0.15s;
+      white-space: nowrap;
     }
     .mode-btn.active.live {
       background: rgba(16, 185, 129, 0.22);
@@ -168,11 +169,30 @@
       color: #fecaca;
       border: 1px solid rgba(239, 68, 68, 0.5);
     }
+    .mode-btn.active.snow {
+      background: rgba(56, 189, 248, 0.22);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+    }
     .wx-card.demo-wx {
       background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), var(--surface) 65%);
       border-color: rgba(239, 68, 68, 0.45);
     }
     .wx-card.demo-wx .wx-title { color: #fca5a5; }
+    .wx-card.snow-wx {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), var(--surface) 65%);
+      border-color: rgba(56, 189, 248, 0.48);
+    }
+    .wx-card.snow-wx .wx-title { color: #7dd3fc; }
+    .rain-card.snow-hot {
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.18), var(--surface));
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .rain-card.snow-hot .rain-rank {
+      background: rgba(56, 189, 248, 0.28);
+      color: #e0f2fe;
+    }
+    .rain-fill.snow { background: #38bdf8; }
 
     /* ==================== SEGMENT CONTROL ==================== */
     .seg-bar {
@@ -894,10 +914,11 @@
       </div>
     </header>
 
-    <!-- MODE SWITCHER: 실전(현재 날씨) vs 시연(23.7.15 오송급) -->
+    <!-- MODE SWITCHER: 실전(현재 날씨) / 호우 시연 / 폭설 시연 -->
     <div class="mode-bar" role="tablist" aria-label="운영 모드 선택">
-      <button type="button" class="mode-btn active live" data-mode="live">📡 실전 (현재 날씨)</button>
-      <button type="button" class="mode-btn demo" data-mode="demo">🎬 시연 (23.7.15 오송급)</button>
+      <button type="button" class="mode-btn active live" data-mode="live">📡 실전(현재)</button>
+      <button type="button" class="mode-btn demo" data-mode="demo">🌧️ 호우 시연</button>
+      <button type="button" class="mode-btn snow" data-mode="snow">❄️ 폭설 시연</button>
     </div>
 
     <!-- JURISDICTION SEGMENT: 전체 - 남부서 - 북부서 -->
@@ -932,7 +953,7 @@
     <!-- BLOCK 1: RAIN TOP 9 (3x3 GRID + NEARBY LIVE CCTV) -->
     <section aria-label="강우 집중 구역 TOP 9">
       <div class="block-label">
-        <span>🌧️ 비 집중 TOP 9 (강수량순 · 실시간 CCTV)</span>
+        <span id="rainBlockTitle">🌧️ 비 집중 TOP 9 (강수량순 · 실시간 CCTV)</span>
         <span id="rainTotalBadge">시간당 최대 42mm</span>
       </div>
       <div class="rain-grid-9" id="rainTop9"></div>
@@ -1001,8 +1022,8 @@
       <div id="cctvAreaMeta" style="font-size:12px;color:#94a3b8;margin-bottom:10px;"></div>
       <div id="cctvCamList"></div>
       <div style="font-size:11.5px;color:#94a3b8;background:#0b1120;border:1px solid var(--border);border-radius:12px;padding:10px 11px;line-height:1.5;margin-top:8px;">
-        • 공식 실시간 영상은 보안 정책상 새 창(세종시 교통정보시스템 · 경찰청 UTIC · 세종엔)에서 즉시 재생됩니다.<br/>
-        • 대테러계 권한 로그인 시 해당 구역의 내부망 CCTV 바로가기 URL을 직접 추가할 수 있습니다.
+- 공식 실시간 영상은 보안 정책상 새 창(세종시 교통정보시스템 · 경찰청 UTIC · 세종엔)에서 즉시 재생됩니다.<br/>
+- 대테러계 권한 로그인 시 해당 구역의 내부망 CCTV 바로가기 URL을 직접 추가할 수 있습니다.
       </div>
       <div id="cctvAdminAdd" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
         <div class="block-label" style="margin-bottom:6px;">대테러계 전용 · CCTV 링크 추가</div>
@@ -1111,6 +1132,7 @@
           </select>
           <select id="newSiteType" class="dark-input" style="margin-bottom:0;flex:1;">
             <option value="flood">범람·침수</option>
+            <option value="ice">결빙·고립</option>
             <option value="collapse">붕괴·토사</option>
             <option value="road">도로통제</option>
           </select>
@@ -1185,7 +1207,7 @@
       /* 18개 세종시 주요 읍·면·동 (남부서 9곳 + 북부서 9곳) — 전체/남부서/북부서 어느 탭에서도 3x3 TOP 9 표출 */
       var DEFAULT_RAIN_POOL = [
         {
-          id: 'r1', name: '연서면', jur: '북부서', base: 268, fc: 75,
+          id: 'r1', snowBase: 21.4, snowFc: 7, name: '연서면', jur: '북부서', base: 268, fc: 75,
           cams: [
             { name: '월암교', addr: '연서면 봉암리 723', url: PORTAL_SEJONG_CCTV },
             { name: '용암삼거리', addr: '연서면 용암리 315-1', url: PORTAL_SEJONG_CCTV },
@@ -1193,32 +1215,32 @@
           ]
         },
         {
-          id: 'r2', name: '부강면', jur: '북부서', base: 254, fc: 70,
+          id: 'r2', snowBase: 18.2, snowFc: 6, name: '부강면', jur: '북부서', base: 254, fc: 70,
           cams: [
             { name: '부용로타리', addr: '부강면 부강리 541-4', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r3', name: '금남면', jur: '남부서', base: 248, fc: 68,
+          id: 'r3', snowBase: 16.8, snowFc: 5, name: '금남면', jur: '남부서', base: 248, fc: 68,
           cams: [
             { name: '자이e편한세상L4아파트 앞', addr: '금남면 석교리 77-8', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r4', name: '장군면', jur: '남부서', base: 236, fc: 65,
+          id: 'r4', snowBase: 22.6, snowFc: 8, name: '장군면', jur: '남부서', base: 236, fc: 65,
           cams: [
             { name: '한다리삼거리', addr: '장군면 대교리 677', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r5', name: '조치원읍', jur: '북부서', base: 229, fc: 62,
+          id: 'r5', snowBase: 19.5, snowFc: 6, name: '조치원읍', jur: '북부서', base: 229, fc: 62,
           cams: [
             { name: '조치원역 로타리', addr: '조치원읍 원리 14', url: PORTAL_SEJONG_CCTV },
             { name: '죽림오거리', addr: '조치원읍 죽림리 256-2', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r6', name: '반곡·집현', jur: '남부서', base: 218, fc: 60,
+          id: 'r6', snowBase: 15.4, snowFc: 5, name: '반곡·집현', jur: '남부서', base: 218, fc: 60,
           cams: [
             { name: '반곡 교차로', addr: '반곡동 761', url: PORTAL_SEJONG_CCTV },
             { name: '한국개발연구원 교차로', addr: '반곡동 산 154', url: PORTAL_SEJONG_CCTV },
@@ -1226,20 +1248,20 @@
           ]
         },
         {
-          id: 'r7', name: '한솔동', jur: '남부서', base: 212, fc: 58,
+          id: 'r7', snowBase: 17.9, snowFc: 6, name: '한솔동', jur: '남부서', base: 212, fc: 58,
           cams: [
             { name: '첫마을우회국도지하차도위', addr: '한솔동 1227', url: PORTAL_SEJONG_CCTV },
             { name: '첫마을삼성아파트', addr: '한솔동 983', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r8', name: '전동면', jur: '북부서', base: 205, fc: 55,
+          id: 'r8', snowBase: 23.8, snowFc: 8, name: '전동면', jur: '북부서', base: 205, fc: 55,
           cams: [
             { name: '전동삼거리', addr: '전동면 노장리 651-2', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r9', name: '보람·대평', jur: '남부서', base: 198, fc: 52,
+          id: 'r9', snowBase: 16.1, snowFc: 5, name: '보람·대평', jur: '남부서', base: 198, fc: 52,
           cams: [
             { name: '세종지하차도 위', addr: '대평동 265-9', url: PORTAL_SEJONG_CCTV },
             { name: '보람지하차도 위', addr: '보람동 313-1', url: PORTAL_SEJONG_CCTV },
@@ -1247,7 +1269,7 @@
           ]
         },
         {
-          id: 'r10', name: '도담·어진', jur: '남부서', base: 94, fc: 38,
+          id: 'r10', snowBase: 14.8, snowFc: 4, name: '도담·어진', jur: '남부서', base: 94, fc: 38,
           cams: [
             { name: '청사온실뒷편지하차도위', addr: '도담동 107', url: PORTAL_SEJONG_CCTV },
             { name: '행복아파트남측 1차', addr: '도담동 140-2', url: PORTAL_SEJONG_CCTV },
@@ -1255,52 +1277,52 @@
           ]
         },
         {
-          id: 'r11', name: '연기면', jur: '남부서', base: 91, fc: 36,
+          id: 'r11', snowBase: 17.2, snowFc: 5, name: '연기면', jur: '남부서', base: 91, fc: 36,
           cams: [
             { name: '세종 교차로', addr: '연기면 세종리 841', url: PORTAL_SEJONG_CCTV },
             { name: '월산공단입구', addr: '연기면 한별리 산 42', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r12', name: '고운·아름', jur: '남부서', base: 311, fc: 80, real23: true,
+          id: 'r12', snowBase: 20.3, snowFc: 7, name: '고운·아름', jur: '남부서', base: 311, fc: 80, real23: true,
           cams: [
             { name: '너비뜰교차로', addr: '고운동 2054', url: PORTAL_SEJONG_CCTV },
             { name: '보듬7로 달빛교차로', addr: '아름동 61', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r13', name: '나성·새롬', jur: '남부서', base: 82, fc: 32,
+          id: 'r13', snowBase: 13.9, snowFc: 4, name: '나성·새롬', jur: '남부서', base: 82, fc: 32,
           cams: [
             { name: '국세청사거리', addr: '나성동 472-4', url: PORTAL_SEJONG_CCTV },
             { name: '도시통합정보센터앞', addr: '나성동 361-144', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r14', name: '전의면', jur: '북부서', base: 96, fc: 39,
+          id: 'r14', snowBase: 24.5, snowFc: 9, name: '전의면', jur: '북부서', base: 96, fc: 39,
           cams: [
             { name: '전의 국도1호선 인근', addr: '전의면 주요도로 (UTIC·교통정보)', url: PORTAL_UTIC_CCTV }
           ]
         },
         {
-          id: 'r15', name: '연동면', jur: '북부서', base: 89, fc: 35,
+          id: 'r15', snowBase: 18.6, snowFc: 6, name: '연동면', jur: '북부서', base: 89, fc: 35,
           cams: [
             { name: '연동면 주요교차로', addr: '연동면 국지도96호선 인근', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r16', name: '소정면', jur: '북부서', base: 84, fc: 33,
+          id: 'r16', snowBase: 23.1, snowFc: 8, name: '소정면', jur: '북부서', base: 84, fc: 33,
           cams: [
             { name: '소정면 국도1호선', addr: '소정면 주요도로 (UTIC)', url: PORTAL_UTIC_CCTV }
           ]
         },
         {
-          id: 'r17', name: '합강동', jur: '북부서', base: 79, fc: 30,
+          id: 'r17', snowBase: 16.4, snowFc: 5, name: '합강동', jur: '북부서', base: 79, fc: 30,
           cams: [
             { name: '5생활권·합강 인근', addr: '합강동 주요도로 (교통정보)', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r18', name: '연서 신대', jur: '북부서', base: 75, fc: 28,
+          id: 'r18', snowBase: 19.0, snowFc: 6, name: '연서 신대', jur: '북부서', base: 75, fc: 28,
           cams: [
             { name: '신대2리 마을회관앞', addr: '연서면 신대리 586-73', url: PORTAL_SEJONG_CCTV }
           ]
@@ -1365,6 +1387,65 @@
         }
       ];
 
+      var DEFAULT_SNOW_SITES = [
+        {
+          id: 'sn1', type: 'ice', jur: '북부서',
+          name: '전의 국도1호선 고갯길',
+          units: [
+            { name: '1기동대', count: 4 },
+            { name: '전의파출소', count: 2 }
+          ],
+          urgent: true,
+          voice: '화물차 미끄러짐 정체, 제설차 진입 유도 4명 증원 필요',
+          voiceBy: '북부서 경비작전계(재난담당) 총괄 건의'
+        },
+        {
+          id: 'sn2', type: 'ice', jur: '남부서',
+          name: '한솔·가람교 램프 결빙구간',
+          units: [
+            { name: '2기동대', count: 6 },
+            { name: '한솔지구대', count: 2 },
+            { name: '교통순찰대', count: 2 }
+          ],
+          urgent: true,
+          voice: '블랙아이스 연쇄 추돌 우려, 진입 통제 및 2명 증원 필요',
+          voiceBy: '남부서 경비작전계(재난담당) 총괄 건의'
+        },
+        {
+          id: 'sn3', type: 'road', jur: '남부서',
+          name: '고운·아름 급경사 고갯길',
+          units: [
+            { name: '아름지구대', count: 2 },
+            { name: '교통순찰대', count: 2 }
+          ],
+          urgent: false,
+          voice: '염화칼슘 살포 협조 완료 · 서행 유도 유지',
+          voiceBy: '대테러계 상황실 확인'
+        },
+        {
+          id: 'sn4', type: 'road', jur: '북부서',
+          name: '조치원역 지하차도 진출입로',
+          units: [
+            { name: '조치원지구대', count: 2 },
+            { name: '1기동대', count: 2 }
+          ],
+          urgent: false,
+          voice: '결빙 구간 통제 및 제설 지원 완료 · 현 경력 유지',
+          voiceBy: '대테러계 상황실 확인'
+        },
+        {
+          id: 'sn5', type: 'road', jur: '남부서',
+          name: '금남 대평터널 인근 결빙',
+          units: [
+            { name: '금남파출소', count: 2 },
+            { name: '교통순찰대', count: 2 }
+          ],
+          urgent: false,
+          voice: '터널 출구 결빙 주의 안내 · 현 경력 유지',
+          voiceBy: '대테러계 상황실 확인'
+        }
+      ];
+
       var DEFAULT_REQS = [
         {
           id: 'q1', agency: '소방', jur: '남부서',
@@ -1403,7 +1484,7 @@
       }
 
       var state = {
-        /* mode: 'live' (실전 현재날씨) | 'demo' (23.7.15 오송급 시연) */
+        /* mode: 'live' (실전 현재날씨) | 'demo' (호우 시연) | 'snow' (폭설 시연) */
         mode: 'live',
         /* role: 'viewer' | 'counter' (대테러계) | 'station_nambu' | 'station_bukbu' */
         role: 'viewer',
@@ -1415,6 +1496,7 @@
         rainPool: clone(DEFAULT_RAIN_POOL),
         liveSites: [],
         sites: clone(DEFAULT_SITES),
+        snowSites: clone(DEFAULT_SNOW_SITES),
         reqs: clone(DEFAULT_REQS),
         focus: clone(DEFAULT_FOCUS)
       };
@@ -1433,6 +1515,18 @@
               Object.keys(p).forEach(function (k) {
                 if (k in state && k !== 'role') state[k] = p[k];
               });
+              if (Array.isArray(state.rainPool)) {
+                state.rainPool.forEach(function (a) {
+                  if (typeof a.snowBase !== 'number') {
+                    var def = DEFAULT_RAIN_POOL.find(function (d) { return d.id === a.id; });
+                    a.snowBase = def ? def.snowBase : 16.0;
+                    a.snowFc = def ? def.snowFc : 5;
+                  }
+                });
+              }
+              if (!Array.isArray(state.snowSites) || state.snowSites.length === 0) {
+                state.snowSites = clone(DEFAULT_SNOW_SITES);
+              }
             }
           }
         } catch (e) {}
@@ -1506,6 +1600,7 @@
           rainPool: state.rainPool,
           liveSites: state.liveSites,
           sites: state.sites,
+          snowSites: state.snowSites,
           reqs: state.reqs,
           focus: state.focus
         };
@@ -1513,11 +1608,21 @@
 
       function applyRemotePayload(d) {
         if (!d || typeof d !== 'object') return false;
-        if (d.mode === 'live' || d.mode === 'demo') state.mode = d.mode;
+        if (d.mode === 'live' || d.mode === 'demo' || d.mode === 'snow') state.mode = d.mode;
         if (d.stage && STAGES[d.stage]) state.stage = d.stage;
-        if (Array.isArray(d.rainPool)) state.rainPool = d.rainPool;
+        if (Array.isArray(d.rainPool)) {
+          state.rainPool = d.rainPool;
+          state.rainPool.forEach(function (a) {
+            if (typeof a.snowBase !== 'number') {
+              var def = DEFAULT_RAIN_POOL.find(function (x) { return x.id === a.id; });
+              a.snowBase = def ? def.snowBase : 16.0;
+              a.snowFc = def ? def.snowFc : 5;
+            }
+          });
+        }
         if (Array.isArray(d.liveSites)) state.liveSites = d.liveSites;
         if (Array.isArray(d.sites)) state.sites = d.sites;
+        if (Array.isArray(d.snowSites)) state.snowSites = d.snowSites;
         if (Array.isArray(d.reqs)) state.reqs = d.reqs;
         if (Array.isArray(d.focus)) state.focus = d.focus;
         syncMeta.synced = true;
@@ -1674,7 +1779,9 @@
       }
 
       function activeSites() {
-        return state.mode === 'demo' ? state.sites : state.liveSites;
+        if (state.mode === 'demo') return state.sites;
+        if (state.mode === 'snow') return state.snowSites;
+        return state.liveSites;
       }
 
       function sortByJur(list) {
@@ -1712,6 +1819,7 @@
 
       function renderWx() {
         var card = document.getElementById('wxCard');
+        card.classList.remove('demo-wx', 'snow-wx');
         if (state.mode === 'demo') {
           card.classList.add('demo-wx');
           document.getElementById('wxTemp').textContent = '310.5mm';
@@ -1722,7 +1830,16 @@
           document.getElementById('wxTimeTxt').textContent = '23.07.15 05:00';
           return;
         }
-        card.classList.remove('demo-wx');
+        if (state.mode === 'snow') {
+          card.classList.add('snow-wx');
+          document.getElementById('wxTemp').textContent = '24.5cm';
+          document.getElementById('wxDesc').textContent = '폭설·결빙 (-8.2℃)';
+          document.getElementById('wxMetrics').textContent = '시간당 적설 3~5cm · 체감 -13℃ · 블랙아이스 주의';
+          document.getElementById('wxWarnTxt').textContent = '특보: 세종 대설경보 · 한파주의보 (동절기 폭설 시연)';
+          document.getElementById('wxSourceTag').textContent = '(동절기 폭설·결빙 시연)';
+          document.getElementById('wxTimeTxt').textContent = '폭설 시연';
+          return;
+        }
         document.getElementById('wxTemp').textContent = liveWx.temp.toFixed(1) + '℃';
         document.getElementById('wxDesc').textContent = liveWx.desc;
         document.getElementById('wxMetrics').textContent =
@@ -1765,12 +1882,15 @@
 
       /* ==================== RENDER ==================== */
       function render() {
-        var effectiveStage = state.mode === 'demo' ? 'critical' : (liveWx.rain >= 30 ? 'warning' : (liveWx.rain >= 10 ? 'advisory' : state.stage));
+        var isDemo = state.mode === 'demo';
+        var isSnow = state.mode === 'snow';
+        var effectiveStage = (isDemo || isSnow) ? 'critical' : (liveWx.rain >= 30 ? 'warning' : (liveWx.rain >= 10 ? 'advisory' : state.stage));
         var st = STAGES[effectiveStage] || STAGES.normal;
         var dot = document.getElementById('statusDot');
         dot.className = 'pulse-dot' + (st.dot !== 'red' ? ' ' + st.dot : '');
-        var modeTag = state.mode === 'demo' ? '시연(23.7.15 오송급)' : '실전(현재날씨)';
-        document.getElementById('topMeta').textContent = modeTag + ' · ' + st.label + ' · ' + roleLabel() + (syncMeta.synced ? ' · ☁️' + syncMeta.updatedAt : '');
+        var modeTag = isDemo ? '호우 시연(23.7.15)' : (isSnow ? '폭설 시연(대설경보)' : '실전(현재날씨)');
+        var stageLbl = isSnow ? '대설경보' : st.label;
+        document.getElementById('topMeta').textContent = modeTag + ' · ' + stageLbl + ' · ' + roleLabel() + (syncMeta.synced ? ' · ☁️' + syncMeta.updatedAt : '');
 
         document.querySelectorAll('.mode-btn').forEach(function (b) {
           b.classList.toggle('active', b.getAttribute('data-mode') === state.mode);
@@ -1792,16 +1912,7 @@
         document.getElementById('dockStation').classList.toggle('hidden', !isStation());
         document.getElementById('appRoot').classList.toggle('has-dock', isCounter() || isStation());
 
-        document.querySelectorAll('.mode-btn').forEach(function (b) {
-        b.addEventListener('click', function () {
-          state.mode = b.getAttribute('data-mode');
-          save();
-          render();
-          toast(state.mode === 'demo' ? '23.7.15 오송급 극한호우 시연 모드로 전환' : '실전(현재 세종시 날씨) 모드로 전환');
-        });
-      });
-
-      document.querySelectorAll('.seg-btn').forEach(function (b) {
+        document.querySelectorAll('.seg-btn').forEach(function (b) {
           b.classList.toggle('active', b.getAttribute('data-jur') === state.jur);
         });
         document.querySelectorAll('.fpill').forEach(function (b) {
@@ -1811,31 +1922,44 @@
           b.classList.toggle('active', b.getAttribute('data-stg') === state.stage);
         });
 
-        /* Block 1: Rain TOP 9 (3x3, sorted descending by rainfall) */
-        var isDemo = state.mode === 'demo';
+        /* Block 1: Rain / Snow TOP 9 (3x3, sorted descending) */
+        document.getElementById('rainBlockTitle').textContent = isSnow
+          ? '❄️ 적설 집중 TOP 9 (적설량순 · 실시간 CCTV)'
+          : '🌧️ 비 집중 TOP 9 (강수량순 · 실시간 CCTV)';
         document.getElementById('rainTotalBadge').textContent = isDemo
           ? '23.7.15 누적(고운 실측·타구역 시연치)'
-          : (liveWx.rain > 0 ? ('실시간 ' + liveWx.rain.toFixed(1) + 'mm/h') : '현재 강수 없음 (0.0mm)');
+          : (isSnow
+            ? '동절기 폭설 시연(누적 적설 cm)'
+            : (liveWx.rain > 0 ? ('실시간 ' + liveWx.rain.toFixed(1) + 'mm/h') : '현재 강수 없음 (0.0mm)'));
 
         var pool = state.rainPool.filter(function (a) { return state.jur === 'all' || a.jur === state.jur; });
-        pool.sort(function (a, b) { return b.base - a.base; });
+        pool.sort(function (a, b) {
+          return isSnow ? ((b.snowBase || 0) - (a.snowBase || 0)) : (b.base - a.base);
+        });
         var top9 = pool.slice(0, 9);
 
         document.getElementById('rainTop9').innerHTML = top9.map(function (a, idx) {
-          var mm = isDemo ? a.base : Math.round(liveWx.rain * 10) / 10;
-          var fc = isDemo ? a.fc : 0;
-          var pct = isDemo ? Math.min(100, Math.round((mm / 320) * 100)) : Math.min(100, Math.round((mm / 50) * 100));
-          var hot = isDemo ? (mm >= 220) : (mm >= 30);
-          var fillCls = hot ? 'hot' : (mm >= (isDemo ? 150 : 10) ? 'mid' : '');
-          var fcLabel = isDemo ? (a.real23 ? '실측' : '+' + fc) : (mm > 0 ? '실시간' : '강수없음');
-          return '<button type="button" class="rain-card ' + (hot ? 'hot' : '') + '" data-cctv-area="' + esc(a.id) + '">' +
+          var val = isSnow ? (a.snowBase || 15) : (isDemo ? a.base : Math.round(liveWx.rain * 10) / 10);
+          var unit = isSnow ? 'cm' : 'mm';
+          var fc = isSnow ? (a.snowFc || 5) : (isDemo ? a.fc : 0);
+          var pct = isSnow
+            ? Math.min(100, Math.round((val / 28) * 100))
+            : (isDemo ? Math.min(100, Math.round((val / 320) * 100)) : Math.min(100, Math.round((val / 50) * 100)));
+          var hot = isSnow ? (val >= 20) : (isDemo ? (val >= 220) : (val >= 30));
+          var cardCls = hot ? (isSnow ? 'snow-hot' : 'hot') : '';
+          var fillCls = isSnow ? (hot ? 'snow' : '') : (hot ? 'hot' : (val >= (isDemo ? 150 : 10) ? 'mid' : ''));
+          var fcLabel = isSnow
+            ? ('+' + fc + 'cm')
+            : (isDemo ? (a.real23 ? '실측' : '+' + fc) : (val > 0 ? '실시간' : '강수없음'));
+          var fcStyle = isSnow ? 'color:#7dd3fc;' : (isDemo ? '' : 'color:#94a3b8;');
+          return '<button type="button" class="rain-card ' + cardCls + '" data-cctv-area="' + esc(a.id) + '">' +
             '<div class="rain-head">' +
               '<span class="rain-rank">' + (idx + 1) + '</span>' +
               '<span class="rain-area">' + esc(a.name) + '</span>' +
             '</div>' +
             '<div class="rain-val-row">' +
-              '<div class="rain-val">' + mm + '<span>mm</span></div>' +
-              '<div class="rain-fc" style="' + (isDemo ? '' : 'color:#94a3b8;') + '">' + fcLabel + '</div>' +
+              '<div class="rain-val">' + val + '<span>' + unit + '</span></div>' +
+              '<div class="rain-fc" style="' + fcStyle + '">' + fcLabel + '</div>' +
             '</div>' +
             '<div class="rain-bar"><div class="rain-fill ' + fillCls + '" style="width:' + pct + '%;"></div></div>' +
             '<div class="cctv-chip">📹 CCTV (' + a.cams.length + ')</div>' +
@@ -1848,19 +1972,19 @@
         document.getElementById('deployTotalBadge').textContent = '총 배치 ' + totalDep + '명';
 
         var shown = jurSites.filter(function (s) {
-          if (state.filter === 'urgent') return s.urgent || s.type === 'collapse' || s.type === 'flood';
+          if (state.filter === 'urgent') return s.urgent || s.type === 'collapse' || s.type === 'flood' || s.type === 'ice';
           if (state.filter === 'road') return s.type === 'road';
           return true;
         });
 
         if (shown.length === 0) {
-          document.getElementById('siteList').innerHTML = '<div class="site-card" style="text-align:center;color:#94a3b8;font-size:13px;padding:18px 14px;">' + (state.mode === 'live' ? '🟢 현재 평시 — 등록된 위험·통제 지점이 없습니다.<br/><span style="font-size:11.5px;opacity:0.8;">상단 [🎬 시연 (23.7.15 오송급)]을 누르면 비상 시연 화면을 볼 수 있습니다.</span>' : '해당 지점이 없습니다.') + '</div>';
+          document.getElementById('siteList').innerHTML = '<div class="site-card" style="text-align:center;color:#94a3b8;font-size:13px;padding:18px 14px;">' + (state.mode === 'live' ? '🟢 현재 평시 — 등록된 위험·통제 지점이 없습니다.<br/><span style="font-size:11.5px;opacity:0.8;">상단 [🌧️ 호우 시연] 또는 [❄️ 폭설 시연]을 누르면 비상 시연 화면을 볼 수 있습니다.</span>' : '해당 지점이 없습니다.') + '</div>';
         } else {
           document.getElementById('siteList').innerHTML = shown.map(function (s) {
-            var isRed = s.urgent || s.type === 'collapse' || s.type === 'flood';
+            var isRed = s.urgent || s.type === 'collapse' || s.type === 'flood' || s.type === 'ice';
             var cardSig = isRed ? 'sig-red' : (s.type === 'road' ? 'sig-amber' : 'sig-blue');
             var tagCls = isRed ? 'red' : 'amber';
-            var tagTxt = s.type === 'collapse' ? '붕괴·토사' : (s.type === 'flood' ? '범람·침수' : '도로통제');
+            var tagTxt = s.type === 'collapse' ? '붕괴·토사' : (s.type === 'flood' ? '범람·침수' : (s.type === 'ice' ? '결빙·고립' : '도로통제'));
             var total = siteTotal(s);
             var unitStr = formatUnits(s);
 
@@ -1910,12 +2034,14 @@
         var area = state.rainPool.find(function (a) { return a.id === areaId; });
         if (!area) return;
         activeCctvAreaId = areaId;
-        var st = STAGES[state.stage] || STAGES.warning;
-        var mm = Math.round(area.base * st.scale);
-        var fc = Math.round(area.fc * (st.fc / 55));
-
         document.getElementById('cctvTitle').textContent = '📹 ' + area.name + ' 인근 실시간 CCTV';
-        document.getElementById('cctvAreaMeta').textContent = area.jur + ' 관할 · 누적 ' + mm + 'mm · 향후 2h 예보 +' + fc + 'mm';
+        if (state.mode === 'snow') {
+          document.getElementById('cctvAreaMeta').textContent = area.jur + ' 관할 · 누적 적설 ' + (area.snowBase || 15) + 'cm · 향후 2h 예보 +' + (area.snowFc || 5) + 'cm';
+        } else if (state.mode === 'demo') {
+          document.getElementById('cctvAreaMeta').textContent = area.jur + ' 관할 · 23.7.15 누적 ' + area.base + 'mm · 향후 2h 예보 +' + area.fc + 'mm';
+        } else {
+          document.getElementById('cctvAreaMeta').textContent = area.jur + ' 관할 · 현재 강수 ' + liveWx.rain.toFixed(1) + 'mm/h';
+        }
 
         document.getElementById('cctvCamList').innerHTML = area.cams.map(function (c, i) {
           return '<div class="cctv-cam-card">' +
@@ -2022,11 +2148,22 @@
         var sumDep = jurSites.reduce(function (a, s) { return a + siteTotal(s); }, 0);
         var urgents = jurSites.filter(function (s) { return s.urgent; });
 
+        var hdrLine = state.mode === 'snow'
+          ? (hhmm() + ' 기준 | ' + jurLbl + ' | 대설경보·한파주의보 (폭설 시연)')
+          : (state.mode === 'demo'
+            ? (hhmm() + ' 기준 | ' + jurLbl + ' | 호우경보·극한호우 (23.7.15 시연)')
+            : (hhmm() + ' 기준 | ' + jurLbl + ' | ' + st.label));
+        var wxLine = state.mode === 'snow'
+          ? '■ 기상 상황 (세종시 폭설 시연): 누적 적설 24.5cm · 기온 -8.2℃ · 시간당 3~5cm (블랙아이스 주의)'
+          : (state.mode === 'demo'
+            ? '■ 기상 상황 (세종시 호우 시연): 고운 310.5mm · 시간당 40~80mm · 대청댐 방류 1,800t/초'
+            : ('■ 현재 기상 (세종시): ' + liveWx.desc + ' ' + liveWx.temp.toFixed(1) + '℃ · 강수 ' + liveWx.rain.toFixed(1) + 'mm · 바람 ' + liveWx.wind.toFixed(1) + 'm/s'));
+
         var lines = [
           '[세종경찰 재난상황 요약]',
-          hhmm() + ' 기준 | ' + jurLbl + ' | ' + st.label + ' (향후 2h +' + st.fc + 'mm)',
+          hdrLine,
           '',
-          '■ 현재 기상 (세종시): ' + liveWx.desc + ' ' + liveWx.temp.toFixed(1) + '℃ · 강수 ' + liveWx.rain.toFixed(1) + 'mm · 바람 ' + liveWx.wind.toFixed(1) + 'm/s',
+          wxLine,
           '',
           '■ 현장 위험·통제 및 배치경력 (' + jurSites.length + '곳 · 총 ' + sumDep + '명 · 남부서→북부서순)',
           jurSites.map(function (s) {
@@ -2068,6 +2205,20 @@
       }
 
       /* ==================== EVENTS ==================== */
+      document.querySelectorAll('.mode-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          state.mode = b.getAttribute('data-mode');
+          save();
+          render();
+          var msg = state.mode === 'demo'
+            ? '🌧️ 23.7.15 오송급 극한호우 시연 모드로 전환'
+            : (state.mode === 'snow'
+              ? '❄️ 동절기 폭설·결빙 시연 모드로 전환'
+              : '📡 실전(현재 세종시 날씨) 모드로 전환');
+          toast(msg);
+        });
+      });
+
       document.querySelectorAll('.seg-btn').forEach(function (b) {
         b.addEventListener('click', function () {
           state.jur = b.getAttribute('data-jur');
@@ -2380,7 +2531,7 @@
       });
 
       document.getElementById('btnExport').addEventListener('click', function () {
-        var payload = { stage: state.stage, rainPool: state.rainPool, sites: state.sites, reqs: state.reqs, focus: state.focus };
+        var payload = { stage: state.stage, rainPool: state.rainPool, sites: state.sites, snowSites: state.snowSites, reqs: state.reqs, focus: state.focus };
         var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
         var u = URL.createObjectURL(blob);
         var a = document.createElement('a');
@@ -2400,6 +2551,7 @@
             if (d.stage && STAGES[d.stage]) state.stage = d.stage;
             if (Array.isArray(d.rainPool)) state.rainPool = d.rainPool;
             if (Array.isArray(d.sites)) state.sites = d.sites;
+            if (Array.isArray(d.snowSites)) state.snowSites = d.snowSites;
             if (Array.isArray(d.reqs)) state.reqs = d.reqs;
             if (Array.isArray(d.focus)) state.focus = d.focus;
             save(); render(); closeSheet('settingsSheet');
@@ -2414,6 +2566,7 @@
         state.stage = 'warning';
         state.rainPool = clone(DEFAULT_RAIN_POOL);
         state.sites = clone(DEFAULT_SITES);
+        state.snowSites = clone(DEFAULT_SNOW_SITES);
         state.reqs = clone(DEFAULT_REQS);
         state.focus = clone(DEFAULT_FOCUS);
         save(); render(); closeSheet('settingsSheet');
@@ -2448,6 +2601,13 @@
         if (state.role === 'viewer') pullFromGitHub(false);
       }, 15000);
     })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
   </script>
 </body>
 </html>
