@@ -436,6 +436,25 @@
       line-height: 1.1;
     }
 
+    .expand-rain-btn {
+      margin-top: 7px;
+      width: 100%;
+      background: var(--surface);
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      color: #cbd5e1;
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .expand-rain-btn:hover {
+      background: var(--surface-2);
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+    }
+
     /* ==================== BLOCK 2: TRAFFIC-LIGHT CARDS ==================== */
     .filter-pills {
       display: flex;
@@ -957,6 +976,7 @@
         <span id="rainTotalBadge">시간당 최대 42mm</span>
       </div>
       <div class="rain-grid-9" id="rainTop9"></div>
+      <button type="button" class="expand-rain-btn hidden" id="btnToggleAllRain">▾ 관할 전체 보기</button>
     </section>
 
     <!-- BLOCK 2: HAZARD & DEPLOYMENT TRAFFIC-LIGHT CARDS -->
@@ -1204,43 +1224,29 @@
       var PORTAL_UTIC_CCTV   = 'https://www.utic.go.kr/map/map.do';
       var PORTAL_SEJONGN     = 'https://sejongn2.kr/m/cctvs';
 
-      /* 18개 세종시 주요 읍·면·동 (남부서 9곳 + 북부서 9곳) — 전체/남부서/북부서 어느 탭에서도 3x3 TOP 9 표출 */
+      /* 세종시 전체 25개 행정구역 (1읍 9면 15행정동: 남부서 18개 · 북부서 7개) */
       var DEFAULT_RAIN_POOL = [
+        /* ===== 남부서 관할 (18개: 3면 15행정동) ===== */
         {
-          id: 'r1', snowBase: 21.4, snowFc: 7, name: '연서면', jur: '북부서', base: 268, fc: 75,
+          id: 'r_goun', name: '고운동', jur: '남부서', base: 311, fc: 80, real23: true, snowBase: 20.3, snowFc: 7,
           cams: [
-            { name: '월암교', addr: '연서면 봉암리 723', url: PORTAL_SEJONG_CCTV },
-            { name: '용암삼거리', addr: '연서면 용암리 315-1', url: PORTAL_SEJONG_CCTV },
-            { name: '신대2리 마을회관앞', addr: '연서면 신대리 586-73', url: PORTAL_SEJONG_CCTV }
+            { name: '너비뜰교차로', addr: '고운동 2054', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r2', snowBase: 18.2, snowFc: 6, name: '부강면', jur: '북부서', base: 254, fc: 70,
-          cams: [
-            { name: '부용로타리', addr: '부강면 부강리 541-4', url: PORTAL_SEJONG_CCTV }
-          ]
-        },
-        {
-          id: 'r3', snowBase: 16.8, snowFc: 5, name: '금남면', jur: '남부서', base: 248, fc: 68,
+          id: 'r_geumnam', name: '금남면', jur: '남부서', base: 248, fc: 68, snowBase: 16.8, snowFc: 5,
           cams: [
             { name: '자이e편한세상L4아파트 앞', addr: '금남면 석교리 77-8', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r4', snowBase: 22.6, snowFc: 8, name: '장군면', jur: '남부서', base: 236, fc: 65,
+          id: 'r_janggun', name: '장군면', jur: '남부서', base: 236, fc: 65, snowBase: 22.6, snowFc: 8,
           cams: [
             { name: '한다리삼거리', addr: '장군면 대교리 677', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r5', snowBase: 19.5, snowFc: 6, name: '조치원읍', jur: '북부서', base: 229, fc: 62,
-          cams: [
-            { name: '조치원역 로타리', addr: '조치원읍 원리 14', url: PORTAL_SEJONG_CCTV },
-            { name: '죽림오거리', addr: '조치원읍 죽림리 256-2', url: PORTAL_SEJONG_CCTV }
-          ]
-        },
-        {
-          id: 'r6', snowBase: 15.4, snowFc: 5, name: '반곡·집현', jur: '남부서', base: 218, fc: 60,
+          id: 'r_bangok', name: '반곡동', jur: '남부서', base: 218, fc: 60, snowBase: 15.4, snowFc: 5,
           cams: [
             { name: '반곡 교차로', addr: '반곡동 761', url: PORTAL_SEJONG_CCTV },
             { name: '한국개발연구원 교차로', addr: '반곡동 산 154', url: PORTAL_SEJONG_CCTV },
@@ -1248,83 +1254,146 @@
           ]
         },
         {
-          id: 'r7', snowBase: 17.9, snowFc: 6, name: '한솔동', jur: '남부서', base: 212, fc: 58,
+          id: 'r_hansol', name: '한솔동', jur: '남부서', base: 212, fc: 58, snowBase: 17.9, snowFc: 6,
           cams: [
             { name: '첫마을우회국도지하차도위', addr: '한솔동 1227', url: PORTAL_SEJONG_CCTV },
             { name: '첫마을삼성아파트', addr: '한솔동 983', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r8', snowBase: 23.8, snowFc: 8, name: '전동면', jur: '북부서', base: 205, fc: 55,
+          id: 'r_boram', name: '보람동', jur: '남부서', base: 198, fc: 52, snowBase: 16.1, snowFc: 5,
           cams: [
-            { name: '전동삼거리', addr: '전동면 노장리 651-2', url: PORTAL_SEJONG_CCTV }
+            { name: '보람지하차도 위', addr: '보람동 313-1', url: PORTAL_SEJONG_CCTV },
+            { name: '보람초 교차로', addr: '보람동 633-1', url: PORTAL_SEJONG_CCTV },
+            { name: '교육청 삼거리', addr: '보람동 664-109', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r9', snowBase: 16.1, snowFc: 5, name: '보람·대평', jur: '남부서', base: 198, fc: 52,
+          id: 'r_daepyeong', name: '대평동', jur: '남부서', base: 192, fc: 50, snowBase: 15.8, snowFc: 5,
           cams: [
             { name: '세종지하차도 위', addr: '대평동 265-9', url: PORTAL_SEJONG_CCTV },
-            { name: '보람지하차도 위', addr: '보람동 313-1', url: PORTAL_SEJONG_CCTV },
             { name: '대평지하차도 위', addr: '대평동 269-30', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r10', snowBase: 14.8, snowFc: 4, name: '도담·어진', jur: '남부서', base: 94, fc: 38,
+          id: 'r_jiphyeon', name: '집현동', jur: '남부서', base: 185, fc: 48, snowBase: 16.4, snowFc: 5,
           cams: [
-            { name: '청사온실뒷편지하차도위', addr: '도담동 107', url: PORTAL_SEJONG_CCTV },
-            { name: '행복아파트남측 1차', addr: '도담동 140-2', url: PORTAL_SEJONG_CCTV },
-            { name: '국립세종도서관', addr: '어진동 122-1', url: PORTAL_SEJONG_CCTV }
+            { name: '집현동 인근 교차로', addr: '집현동 주요도로 (교통정보)', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r11', snowBase: 17.2, snowFc: 5, name: '연기면', jur: '남부서', base: 91, fc: 36,
+          id: 'r_sodam', name: '소담동', jur: '남부서', base: 178, fc: 46, snowBase: 15.2, snowFc: 4,
+          cams: [
+            { name: '소담 교차로', addr: '소담동 9-186', url: PORTAL_SEJONG_CCTV },
+            { name: '글벗초중 삼거리', addr: '소담동 274-2', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r_areum', name: '아름동', jur: '남부서', base: 174, fc: 45, snowBase: 19.2, snowFc: 6,
+          cams: [
+            { name: '보듬7로 달빛교차로', addr: '아름동 61', url: PORTAL_SEJONG_CCTV },
+            { name: '범지기마을', addr: '아름동 산 39', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r_jongchon', name: '종촌동', jur: '남부서', base: 168, fc: 44, snowBase: 17.5, snowFc: 5,
+          cams: [
+            { name: '가재마을7단지 인근', addr: '아름동·종촌동 경계', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r_dajeong', name: '다정동', jur: '남부서', base: 162, fc: 42, snowBase: 16.0, snowFc: 5,
+          cams: [
+            { name: '가재마을5단지', addr: '다정동 84', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r_dodam', name: '도담동', jur: '남부서', base: 156, fc: 40, snowBase: 14.8, snowFc: 4,
+          cams: [
+            { name: '청사온실뒷편지하차도위', addr: '도담동 107', url: PORTAL_SEJONG_CCTV },
+            { name: '행복아파트남측 1차', addr: '도담동 140-2', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r_eojin', name: '어진동', jur: '남부서', base: 151, fc: 38, snowBase: 14.5, snowFc: 4,
+          cams: [
+            { name: '국립세종도서관', addr: '어진동 122-1', url: PORTAL_SEJONG_CCTV },
+            { name: '세종청사농림수산부앞', addr: '어진동 17-3', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r_haemil', name: '해밀동', jur: '남부서', base: 148, fc: 37, snowBase: 18.4, snowFc: 6,
+          cams: [
+            { name: '해밀동교차로', addr: '해밀동 주요도로', url: PORTAL_SEJONG_CCTV },
+            { name: '산울마을 2단지', addr: '산울동·해밀동 인근', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r_yeongi', name: '연기면', jur: '남부서', base: 144, fc: 36, snowBase: 17.2, snowFc: 5,
           cams: [
             { name: '세종 교차로', addr: '연기면 세종리 841', url: PORTAL_SEJONG_CCTV },
             { name: '월산공단입구', addr: '연기면 한별리 산 42', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r12', snowBase: 20.3, snowFc: 7, name: '고운·아름', jur: '남부서', base: 311, fc: 80, real23: true,
+          id: 'r_saerom', name: '새롬동', jur: '남부서', base: 138, fc: 34, snowBase: 14.1, snowFc: 4,
           cams: [
-            { name: '너비뜰교차로', addr: '고운동 2054', url: PORTAL_SEJONG_CCTV },
-            { name: '보듬7로 달빛교차로', addr: '아름동 61', url: PORTAL_SEJONG_CCTV }
+            { name: '더샵 10단지', addr: '새롬동 263-2', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r13', snowBase: 13.9, snowFc: 4, name: '나성·새롬', jur: '남부서', base: 82, fc: 32,
+          id: 'r_naseong', name: '나성동', jur: '남부서', base: 132, fc: 32, snowBase: 13.9, snowFc: 4,
           cams: [
             { name: '국세청사거리', addr: '나성동 472-4', url: PORTAL_SEJONG_CCTV },
-            { name: '도시통합정보센터앞', addr: '나성동 361-144', url: PORTAL_SEJONG_CCTV }
+            { name: '도시통합정보센터앞', addr: '나성동 361-144', url: PORTAL_SEJONG_CCTV },
+            { name: '당암삼거리', addr: '나성동 658-27', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+
+        /* ===== 북부서 관할 (7개: 1읍 6면) ===== */
+        {
+          id: 'r_yeonseo', name: '연서면', jur: '북부서', base: 268, fc: 75, snowBase: 21.4, snowFc: 7,
+          cams: [
+            { name: '월암교', addr: '연서면 봉암리 723', url: PORTAL_SEJONG_CCTV },
+            { name: '용암삼거리', addr: '연서면 용암리 315-1', url: PORTAL_SEJONG_CCTV },
+            { name: '신대2리 마을회관앞', addr: '연서면 신대리 586-73', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r14', snowBase: 24.5, snowFc: 9, name: '전의면', jur: '북부서', base: 96, fc: 39,
+          id: 'r_bugang', name: '부강면', jur: '북부서', base: 254, fc: 70, snowBase: 18.2, snowFc: 6,
+          cams: [
+            { name: '부용로타리', addr: '부강면 부강리 541-4', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r_jochiwon', name: '조치원읍', jur: '북부서', base: 229, fc: 62, snowBase: 19.5, snowFc: 6,
+          cams: [
+            { name: '조치원역 로타리', addr: '조치원읍 원리 14', url: PORTAL_SEJONG_CCTV },
+            { name: '죽림오거리', addr: '조치원읍 죽림리 256-2', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r_jeondong', name: '전동면', jur: '북부서', base: 205, fc: 55, snowBase: 23.8, snowFc: 8,
+          cams: [
+            { name: '전동삼거리', addr: '전동면 노장리 651-2', url: PORTAL_SEJONG_CCTV }
+          ]
+        },
+        {
+          id: 'r_jeonui', name: '전의면', jur: '북부서', base: 196, fc: 51, snowBase: 24.5, snowFc: 9,
           cams: [
             { name: '전의 국도1호선 인근', addr: '전의면 주요도로 (UTIC·교통정보)', url: PORTAL_UTIC_CCTV }
           ]
         },
         {
-          id: 'r15', snowBase: 18.6, snowFc: 6, name: '연동면', jur: '북부서', base: 89, fc: 35,
+          id: 'r_yeondong', name: '연동면', jur: '북부서', base: 189, fc: 49, snowBase: 18.6, snowFc: 6,
           cams: [
             { name: '연동면 주요교차로', addr: '연동면 국지도96호선 인근', url: PORTAL_SEJONG_CCTV }
           ]
         },
         {
-          id: 'r16', snowBase: 23.1, snowFc: 8, name: '소정면', jur: '북부서', base: 84, fc: 33,
+          id: 'r_sojeong', name: '소정면', jur: '북부서', base: 184, fc: 47, snowBase: 23.1, snowFc: 8,
           cams: [
             { name: '소정면 국도1호선', addr: '소정면 주요도로 (UTIC)', url: PORTAL_UTIC_CCTV }
-          ]
-        },
-        {
-          id: 'r17', snowBase: 16.4, snowFc: 5, name: '합강동', jur: '북부서', base: 79, fc: 30,
-          cams: [
-            { name: '5생활권·합강 인근', addr: '합강동 주요도로 (교통정보)', url: PORTAL_SEJONG_CCTV }
-          ]
-        },
-        {
-          id: 'r18', snowBase: 19.0, snowFc: 6, name: '연서 신대', jur: '북부서', base: 75, fc: 28,
-          cams: [
-            { name: '신대2리 마을회관앞', addr: '연서면 신대리 586-73', url: PORTAL_SEJONG_CCTV }
           ]
         }
       ];
@@ -1505,6 +1574,7 @@
       var activeCctvAreaId = null;
       var activeUnitSiteId = null;
       var draftUnits = [];
+      var showAllRain = false;
 
       function load() {
         try {
@@ -1515,7 +1585,9 @@
               Object.keys(p).forEach(function (k) {
                 if (k in state && k !== 'role') state[k] = p[k];
               });
-              if (Array.isArray(state.rainPool)) {
+              if (!Array.isArray(state.rainPool) || state.rainPool.length < 25) {
+                state.rainPool = clone(DEFAULT_RAIN_POOL);
+              } else {
                 state.rainPool.forEach(function (a) {
                   if (typeof a.snowBase !== 'number') {
                     var def = DEFAULT_RAIN_POOL.find(function (d) { return d.id === a.id; });
@@ -1610,7 +1682,7 @@
         if (!d || typeof d !== 'object') return false;
         if (d.mode === 'live' || d.mode === 'demo' || d.mode === 'snow') state.mode = d.mode;
         if (d.stage && STAGES[d.stage]) state.stage = d.stage;
-        if (Array.isArray(d.rainPool)) {
+        if (Array.isArray(d.rainPool) && d.rainPool.length >= 25) {
           state.rainPool = d.rainPool;
           state.rainPool.forEach(function (a) {
             if (typeof a.snowBase !== 'number') {
@@ -1923,9 +1995,11 @@
         });
 
         /* Block 1: Rain / Snow TOP 9 (3x3, sorted descending) */
+        var jurCount = state.rainPool.filter(function (a) { return state.jur === 'all' || a.jur === state.jur; }).length;
+        var labelScope = (showAllRain || jurCount <= 9) ? ('전체 ' + jurCount + '개') : 'TOP 9';
         document.getElementById('rainBlockTitle').textContent = isSnow
-          ? '❄️ 적설 집중 TOP 9 (적설량순 · 실시간 CCTV)'
-          : '🌧️ 비 집중 TOP 9 (강수량순 · 실시간 CCTV)';
+          ? ('❄️ 적설 집중 ' + labelScope + ' (적설량순 · CCTV)')
+          : ('🌧️ 비 집중 ' + labelScope + ' (강수량순 · CCTV)');
         document.getElementById('rainTotalBadge').textContent = isDemo
           ? '23.7.15 누적(고운 실측·타구역 시연치)'
           : (isSnow
@@ -1936,9 +2010,18 @@
         pool.sort(function (a, b) {
           return isSnow ? ((b.snowBase || 0) - (a.snowBase || 0)) : (b.base - a.base);
         });
-        var top9 = pool.slice(0, 9);
+        var visibleList = showAllRain ? pool : pool.slice(0, 9);
+        var toggleBtn = document.getElementById('btnToggleAllRain');
+        if (pool.length > 9) {
+          toggleBtn.classList.remove('hidden');
+          toggleBtn.textContent = showAllRain
+            ? '▴ TOP 9만 보기 (접기)'
+            : ('▾ 관할 전체 보기 (총 ' + pool.length + '개 읍·면·동)');
+        } else {
+          toggleBtn.classList.add('hidden');
+        }
 
-        document.getElementById('rainTop9').innerHTML = top9.map(function (a, idx) {
+        document.getElementById('rainTop9').innerHTML = visibleList.map(function (a, idx) {
           var val = isSnow ? (a.snowBase || 15) : (isDemo ? a.base : Math.round(liveWx.rain * 10) / 10);
           var unit = isSnow ? 'cm' : 'mm';
           var fc = isSnow ? (a.snowFc || 5) : (isDemo ? a.fc : 0);
@@ -2222,8 +2305,14 @@
       document.querySelectorAll('.seg-btn').forEach(function (b) {
         b.addEventListener('click', function () {
           state.jur = b.getAttribute('data-jur');
+          showAllRain = false;
           render();
         });
+      });
+
+      document.getElementById('btnToggleAllRain').addEventListener('click', function () {
+        showAllRain = !showAllRain;
+        render();
       });
 
       document.getElementById('filterPills').addEventListener('click', function (e) {
